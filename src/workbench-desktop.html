@@ -272,8 +272,6 @@
   /* 实时跳动的精确年龄 / 倒计时 */
   .life-live { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; margin-top:14px;
     font-size:11.5px; color:var(--text-secondary); }
-  .life-live .live-dot { width:6px; height:6px; border-radius:50%; background:var(--module-2); flex:0 0 auto;
-    box-shadow:0 0 0 3px color-mix(in srgb, var(--module-2) 14%, transparent); }
   .life-live-item { display:inline-flex; align-items:center; gap:5px; }
   .life-live-item b { font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:.01em; }
   /* 剩余时间：无边框、无分隔线，纯靠留白与字重分层 */
@@ -2287,7 +2285,7 @@ function lifeInfo(){
   let age=now.getFullYear()-b.getFullYear();
   if(new Date(b.getFullYear()+age, b.getMonth(), b.getDate())>now) age--;
   const msLeft=Math.max(0, targetDate-now);
-  return { target, age:Math.max(0,age), pctStr:String(+pct.toFixed(2)),
+  return { target, age:Math.max(0,age), pctStr:String(Math.round(pct)),
     yearsLeft:Math.max(0,target-Math.max(0,age)),
     monthsLeft:Math.max(0,Math.floor(msLeft/86400000/30.4375)),
     daysLeft:Math.floor(msLeft/86400000),
@@ -2300,7 +2298,7 @@ function yearInfo(){
   const yearTotal=Math.round((yEnd-yStart)/86400000);
   const yearElapsed=Math.floor((now-yStart)/86400000);
   const yPct=Math.min(100,Math.max(0,(now-yStart)/(yEnd-yStart)*100));
-  return { yearPctStr:String(+yPct.toFixed(2)), yearElapsed, yearTotal, yearLeft:Math.max(0,yearTotal-yearElapsed) };
+  return { yearPctStr:String(Math.round(yPct)), yearElapsed, yearTotal, yearLeft:Math.max(0,yearTotal-yearElapsed) };
 }
 /* 精确时差（年/月/日/时/分/秒），用于秒级跳动显示 */
 function diffParts(from,to){
@@ -2326,8 +2324,8 @@ function updateLifeLive(){
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   set("life-live-age",partsText(diffParts(b,now)));
   set("life-live-left",partsText(diffParts(now,end)));
-  set("life-pct-num",pct.toFixed(4));
-  set("year-pct-num",yPct.toFixed(4));
+  set("life-pct-num",String(Math.round(pct)));
+  set("year-pct-num",String(Math.round(yPct)));
   const bar=document.getElementById("life-bar-fill"); if(bar) bar.style.width=pct.toFixed(6)+"%";
   const ybar=document.getElementById("year-bar-fill"); if(ybar) ybar.style.width=yPct.toFixed(6)+"%";
 }
@@ -2339,7 +2337,6 @@ function lifeTileHTML(){
       <div class="life-pct"><span id="life-pct-num">${i.pctStr}</span><span class="u">%</span></div>
       <div class="life-bar"><i id="life-bar-fill" style="width:${i.pctStr}%"></i></div>
       <div class="life-live">
-        <span class="live-dot"></span>
         <span class="life-live-item">已走过 <b id="life-live-age">--</b></span>
         <span class="life-live-item">距离目标 <b id="life-live-left">--</b></span>
       </div>
