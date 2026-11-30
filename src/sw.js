@@ -1,6 +1,6 @@
-/* 个人工作台 Service Worker —— 单文件应用离线缓存 */
-const CACHE = "wb-v16";
-const ASSETS = ["./", "./workbench-desktop.html", "./manifest.webmanifest"];
+/* 人生进度条 Service Worker —— 单文件应用离线缓存 */
+const CACHE = "wb-v17";
+const ASSETS = ["./", "./workbench-desktop.html", "./manifest.webmanifest", "./assets/icon-192.png", "./assets/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

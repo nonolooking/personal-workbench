@@ -7,9 +7,9 @@ assets/                   # 头像 + 横幅图片
 
 SHA256：dd667a4f3a5f4657c484dcbcca561fe87bd1c49857f10edbfc55f55b01678d1f
 
-这是一个单文件 PWA 工作台项目。读 README.md 了解项目结构和模块设计，所有代码在`workbench-desktop.html`
+这是一个单文件 PWA 人生进度条项目。读 README.md 了解项目结构和模块设计，所有代码在`workbench-desktop.html`
 
-我有一个个人工作台 PWA 项目。项目结构：
+我有一个人生进度条 PWA 项目。项目结构：
 
 - README.md：完整项目介绍、6 大模块、部署、加桌面、FAQ
 - workbench-desktop.html：核心文件，单文件包含 HTML+CSS+JS

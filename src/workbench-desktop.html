@@ -4,16 +4,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#3a3530" />
-<meta name="description" content="克制、现代的单文件个人工作台：待办·习惯·记账·笔记·课表·投资·健康。本地优先，PWA 离线可用，多设备同步。" />
+<meta name="theme-color" content="#2f3238" />
+<meta name="description" content="人生进度条：人生进度、习惯、记账、笔记、课表、投资、健康一站式记录。本地优先，PWA 离线可用，多设备同步。" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="我的看板" />
+<meta name="apple-mobile-web-app-title" content="人生进度条" />
 <meta name="mobile-web-app-capable" content="yes" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="assets/avatar.jpg" />
-<link rel="icon" type="image/jpeg" href="assets/avatar.jpg" />
-<title>个人看板 · 工作台</title>
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
+<title>人生进度条</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
@@ -1152,7 +1152,7 @@
     <div class="brand">
       <div class="ava" id="ava" title="点击更换头像"><img src="assets/avatar.jpg" alt="头像" id="avaImg"/><span class="cam" id="avaCam"></span></div>
       <input type="file" id="avatarInput" accept="image/*" hidden/>
-      <div><h1 id="brandName">我的工作台</h1><p id="brandSlogan">Personal Workbench</p></div>
+      <div><h1 id="brandName">人生进度条</h1><p id="brandSlogan">Life Progress Bar</p></div>
       <button class="brand-set" id="btnSettings" title="设置"></button>
     </div>
     <nav class="nav" id="nav"></nav>
@@ -1170,7 +1170,7 @@
   <div class="login-overlay" id="loginOverlay">
     <div class="login-card">
       <button class="close-x" id="loginClose">&times;</button>
-      <h2>个人看板 · 云端同步</h2>
+      <h2>人生进度条 · 云端同步</h2>
       <div class="sub">登录后数据自动云端同步，换设备也能接着用</div>
       <div class="field"><label>邮箱</label><input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" /></div>
       <div class="field"><label>密码（至少 6 位）</label><input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" /></div>
@@ -1199,8 +1199,8 @@
    ============================================================ */
 const CONFIG = {
   storageKey: "personal-dashboard-v2",   // 换 key 可强制重置
-  owner: "我的看板",                    // 侧栏顶部标题
-  slogan: "Personal Dashboard",
+  owner: "人生进度条",                  // 侧栏顶部标题
+  slogan: "Life Progress Bar",
 
   // 每日一句（一周七天各一句，按星期轮换：周一→周日）
   quotes: [
@@ -2873,7 +2873,7 @@ function renderSettings(){
     <div class="settings-group"><div class="settings-group-t">功能模块</div><div class="settings-card">${moduleRows}</div>
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
-      <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">个人工作台</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
+      <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
