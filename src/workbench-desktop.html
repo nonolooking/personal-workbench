@@ -2760,7 +2760,7 @@ function intimateCalendarHTML(ym){
   const days=monthDaysArr(ym);
   const lead=(new Date(y,mo-1,1).getDay()+6)%7;
   const byDay={}; (data.intimate||[]).forEach(r=>{ if((r.date||"").startsWith(ym)){ const dn=+r.date.slice(8,10); byDay[dn]=(byDay[dn]||0)+1; } });
-  const cells=Array.from({length:lead},()=>`<div class="ic-cell blank"></div>`)
+  const cells=Array.from({length:lead},()=>`<div class="ic-cell blank"></div>`).join("")
     + days.map(dstr=>{ const dn=+dstr.slice(8,10); const n=byDay[dn]||0; const ph=cyclePhase(dstr); const pc=ph?` ic-ph-${ph}`:""; return `<div class="ic-cell ${n?'on':''}${pc} ic-day" data-date="${dstr}">${dn}${ph?`<span class="ph-stripe ph-${ph}"></span>`:''}${n?`<span class="ic-dot"></span>`:''}${n>1?`<span class="ic-cnt">${n}</span>`:''}</div>`; }).join("");
   const legend=(data.cycle&&data.cycle.lastStart)?`<div class="ic-legend"><span><i class="lg period"></i>经期</span><span><i class="lg fertile"></i>易孕期</span><span><i class="lg ovulation"></i>排卵日</span><span><i class="lg safe"></i>安全期</span></div>`:"";
   const wk=['一','二','三','四','五','六','日'].map(w=>`<div class="ic-dow">${w}</div>`).join("");
