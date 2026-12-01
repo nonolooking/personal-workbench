@@ -2104,13 +2104,17 @@ function checkinGoalsHTML(){
   }).join("");
   const setN=new Set([...withW,...withM]).size;
   return `<div class="side-card goal-card">
-    <div class="sh">${icon("target",15)} 打卡目标 <span class="rv-cap">达成率</span></div>
-    <div class="goal-summary">
+    <div class="sh goal-toggle" id="goal-toggle" title="${goalCardOpen?"收起":"展开"}目标设置">
+      ${icon("target",15)} 打卡目标
+      <span class="goal-mini">本周 ${wAvg}% · 本月 ${mAvg}%${setN?` · ${setN}/${items.length} 已设定`:""}</span>
+      <span class="goal-arrow ${goalCardOpen?"open":""}">${icon("chevron",13)}</span>
+    </div>
+    ${goalCardOpen?`<div class="goal-summary">
       <div class="goal-metric"><span class="goal-big" style="color:var(--module-1)">${wAvg}%</span><span class="goal-lb">本周平均</span></div>
       <div class="goal-metric"><span class="goal-big" style="color:var(--module-3)">${mAvg}%</span><span class="goal-lb">本月平均</span></div>
       <span class="goal-tip">${setN?`${setN}/${items.length} 个习惯已设定目标`:"尚未设定目标，点「设置」开始"}</span>
     </div>
-    <div class="goal-rows">${rows}</div>
+    <div class="goal-rows">${rows}</div>`:""}
   </div>`;
 }
 
@@ -3025,9 +3029,10 @@ function renderModule(key){
   // 视图切换按钮（todo / intimate 支持 清单/日历）
   const isCalType = (m.type==="todo"||m.type==="intimate");
   const curView = (m.type==="todo")?todoViewMode:intimateViewMode;
+  const optList=`<div class="opt ${curView==='list'?'on':''}" data-v="list">${icon("list",13)} 清单</div>`;
+  const optCal=`<div class="opt ${curView==='calendar'?'on':''}" data-v="calendar">${icon("calendar",13)} 日历</div>`;
   const viewSwitcher = isCalType ? `<div class="seg view-switch" id="${m.type}-view">
-    <div class="opt ${curView==='list'?'on':''}" data-v="list">${icon("list",13)} 清单</div>
-    <div class="opt ${curView==='calendar'?'on':''}" data-v="calendar">${icon("calendar",13)} 日历</div>
+    ${m.type==="intimate"?optCal+optList:optList+optCal}
   </div>` : '';
 
   // 日历视图内容
@@ -3069,6 +3074,7 @@ function renderModule(key){
   const foOpen=$("#fo-opening"); if(foOpen) foOpen.onchange=()=>{ data.__cashOpening=Math.max(0,+foOpen.value||0); persist(); renderModule("money"); };
   const foLink=$("#fo-link"); if(foLink) foLink.onchange=()=>{ data.__linkTradeToLedger=foLink.checked; if(foLink.checked) syncTradeLedger(); persist(); renderModule("money"); };
   const bb=$("#btn-budget"); if(bb) bb.onclick=()=>openBudgetModal();
+  const goalToggle=$("#goal-toggle"); if(goalToggle) goalToggle.onclick=()=>{ goalCardOpen=!goalCardOpen; renderModule(key); };
   $("#screen").querySelectorAll(".js-goal-set").forEach(b=>b.onclick=()=>openGoalModal(b.dataset.id));
   const lbAdd=$("#lb-add"); if(lbAdd) lbAdd.onclick=()=>openLiabilityModal(null);
   $("#screen").querySelectorAll(".js-lb-del").forEach(b=>b.onclick=()=>{ const it=(data.liabilities||[]).find(x=>x.id==b.dataset.id); data.liabilities=(data.liabilities||[]).filter(x=>x.id!=b.dataset.id); if(it) markTomb("liabilities",[it]); persist(); renderModule("money"); });
@@ -3111,7 +3117,8 @@ function renderModule(key){
 /* 待办日历视图（月历） */
 let todoViewMode="list"; // list | calendar
 let showDoneTodos=false; // 待办清单是否显示已完成
-let intimateViewMode="list"; // list | calendar
+let intimateViewMode="calendar"; // list | calendar（健康默认显示日历）
+let goalCardOpen=false; // 打卡目标卡片是否展开（默认折叠，不占位置）
 let intimateYM=curYM();
 let intimateSelDate=""; // 月历中选中的日期
 function renderTodoCalendar(key, all, q){
@@ -5568,8 +5575,13 @@ const PORTFOLIO_CSS = `
 .trash-time{font-size:11.5px;color:var(--text-secondary);margin-top:2px}
 .trash-actions{display:flex;gap:6px;flex-shrink:0}
 
-/* 打卡目标 / 达成率 */
+/* 打卡目标 / 达成率（默认折叠，点击展开设置） */
 .goal-card{margin-bottom:14px}
+.goal-toggle{cursor:pointer;user-select:none;margin-bottom:0}
+.goal-mini{font-size:11.5px;font-weight:500;color:var(--text-secondary);letter-spacing:0}
+.goal-arrow{margin-left:auto;display:flex;color:var(--text-tertiary);transition:transform .2s}
+.goal-arrow.open{transform:rotate(90deg)}
+.goal-card .goal-summary{margin-top:14px}
 .goal-summary{display:flex;align-items:center;gap:22px;padding:4px 0 14px;border-bottom:1px dashed var(--border);flex-wrap:wrap}
 .goal-metric{display:flex;flex-direction:column;gap:2px}
 .goal-big{font-size:22px;font-weight:800;line-height:1.05}
