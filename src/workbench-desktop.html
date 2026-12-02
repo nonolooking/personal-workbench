@@ -2916,11 +2916,23 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v22</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
   $("#set-export").onclick=e=>backup.exportFull(e.currentTarget);
   $("#set-import").onclick=()=>$("#fullInput").click();
+  $("#btn-check-update").onclick=async()=>{
+    const st=$("#ver-status"); if(!("serviceWorker" in navigator)){ st.textContent="当前浏览器不支持自动更新，请手动刷新"; return; }
+    st.textContent="正在检查…";
+    try{
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(reg) await reg.update();
+      const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
+      if(ver && ver!=="22"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      else { st.textContent="已是最新版本"; }
+    }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
+  };
   $("#screen").querySelectorAll(".js-mod-toggle").forEach(b=>b.onclick=()=>{
     const k=b.dataset.key;
     data.__moduleOff=data.__moduleOff||{};
@@ -5659,6 +5671,7 @@ const PORTFOLIO_CSS = `
 .set-dot.error{background:var(--danger)}
 .set-btn{flex:0 0 auto;border:1px solid var(--border-input);background:var(--surface-nested);color:var(--text);border-radius:var(--radius-control);padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
 .set-btn:hover{border-color:var(--accent);color:var(--accent)}
+.set-ver{display:inline-block;font-size:10px;font-weight:800;color:var(--accent);background:var(--accent-muted);border-radius:6px;padding:2px 7px;margin-left:5px;letter-spacing:.02em;vertical-align:1px}
 .switch{position:relative;width:44px;height:26px;border-radius:99px;background:var(--border);cursor:pointer;transition:background .2s;flex:0 0 auto;border:none;padding:0}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:left .2s}
 .switch.on{background:var(--accent)}
