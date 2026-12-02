@@ -1158,6 +1158,83 @@
 .inti-bars{ display:flex;align-items:flex-end;gap:6px;height:42px;margin-top:10px; }
 .inti-bars i{ flex:1;background:color-mix(in srgb, var(--module-8) 55%, var(--surface-card));border-radius:4px 4px 0 0;min-height:4px; }
 
+  /* ============================================================
+     NOTION 风格视觉覆盖层 —— 仅视觉，不改结构/功能
+     干净克制 · 暖灰白底 · 细线层次 · 低饱和蓝 · 充足留白
+     ============================================================ */
+  :root {
+    --page-bg: #fbfbfa;                 /* 象牙白页面底 */
+    --surface-card: #ffffff;            /* 卡片纯白 */
+    --surface-nested: #f7f7f5;          /* 嵌套浅灰·暖调 */
+    --border: #ecece9;                  /* 极浅描边 */
+    --border-input: #e3e3e0;
+    --text: #37352f;                    /* Notion 近黑主文 */
+    --text-secondary: #787774;          /* 次级灰 */
+    --text-tertiary: #a4a39e;           /* 弱灰 */
+    --accent: #4a6d99;                  /* 低饱和深灰蓝 */
+    --accent-muted: #eef2f7;
+    --on-accent: #ffffff;
+    --module-1: #5b7a9e;                /* 收敛为低饱和灰蓝 */
+    --module-3: #9a8a6a;                /* 收敛为低饱和灰棕 */
+    --module-2: #5c8a76;
+    --module-4: #a87a6c;
+    --module-5: #847ca8;
+    --module-6: #5f7fa6;
+    --module-7: #8e76a6;
+    --module-8: #b07590;
+    --drawer-bg: #f7f7f5;               /* 侧栏浅暖灰 */
+    --drawer-text: #37352f;
+    --drawer-text-mute: rgba(55,53,47,.45);
+    --drawer-hover: rgba(55,53,47,.05);
+    --drawer-active: #eaeef4;
+    --radius-control: 8px;
+    --radius-tile: 10px;
+    --radius-card: 10px;
+    --shadow-card: 0 1px 2px rgba(15,15,15,.03);
+    --shadow-hover: 0 2px 8px rgba(15,15,15,.05);
+    --shadow-overlay: 0 12px 40px rgba(15,15,15,.12);
+  }
+  body { background: var(--page-bg); color: var(--text); }
+  /* 卡片：细线 + 极浅阴影，去厚重 */
+  .card, .tile, .side-card, .rv-card, .rec-card { box-shadow: var(--shadow-card); border-color: var(--border); }
+  .tile:hover, .rv-card:hover, .rec-card:hover { box-shadow: var(--shadow-hover); }
+  /* 页面标题：去图标徽章的彩色块与阴影，收敛为轻量 */
+  .page-head-badge { background: var(--surface-nested) !important; color: var(--accent) !important; box-shadow:none; border-radius:10px; }
+  .page-head-en, .rv-board-en { color: var(--text-tertiary); font-weight:700; letter-spacing:.14em; }
+  .page-head-cn { font-weight:700; letter-spacing:-.02em; }
+  .page-head-desc { color: var(--text-secondary); }
+  .page-head-desc, .header p { font-size:12.5px; }
+  /* 主按钮：简洁填充，圆角适中，轻柔反馈 */
+  .btn { border-radius:8px; box-shadow:none; font-weight:600; transition: background .15s, opacity .15s; }
+  .btn:hover { filter:none; background: color-mix(in srgb, var(--accent) 88%, #000); }
+  .btn:active { transform:none; opacity:.9; }
+  .btn.ghost { border-color: var(--border); color: var(--text-secondary); }
+  .btn.ghost:hover { background: var(--surface-nested); color: var(--text); }
+  .btn.danger { background: var(--danger); }
+  /* 列表项：细分隔线 + 行内留白，弱化色块 */
+  .rec-card { background: var(--surface-card); border-color: var(--border); padding:12px 14px; }
+  .rec-card + .rec-card { border-top-color: var(--border); }
+  /* 分段切换器：轻量，选中态用低饱和蓝 */
+  .seg .opt { border-radius:8px; border-color: var(--border); }
+  .seg .opt.on { background: var(--accent-muted); border-color: transparent; color: var(--accent); }
+  .sub-tabs { background: var(--surface-nested); border-color: var(--border); border-radius:10px; }
+  .seg-tab.active { box-shadow:none; background: var(--accent); }
+  /* 输入控件 */
+  input, textarea, select { border-color: var(--border-input); border-radius:8px; }
+  input:focus, textarea:focus, select:focus { box-shadow:0 0 0 3px var(--accent-muted); }
+  /* 侧栏导航：干净浅色，选中态柔和 */
+  .navi { border-radius:8px; }
+  .navi.active { background: var(--drawer-active); color: var(--accent); }
+  .sidebar .brand h1 { font-weight:700; }
+  /* chip / 开关收敛 */
+  .chip.on { background: var(--accent-muted); border-color: transparent; color: var(--accent); }
+  .switch.on { background: var(--accent); }
+  /* 复盘板块标题：细线下划分，去彩色块 */
+  .rv-board-ic { background: var(--surface-nested) !important; color: var(--text-secondary) !important; }
+  .rv-board > summary { padding-bottom:10px; border-bottom:1px solid var(--border); }
+  /* 弹窗：轻阴影、细边框 */
+  .modal { box-shadow: var(--shadow-overlay); border:1px solid var(--border); }
+
 </style>
 </head>
 <body>
@@ -2916,7 +2993,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v22</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v23</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -2929,7 +3006,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="22"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="23"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
