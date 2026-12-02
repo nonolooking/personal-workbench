@@ -247,6 +247,15 @@
   .header h2 { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -.03em; }
   .header p { color: var(--text-secondary); font-size: 13px; margin-top: 5px; }
   .header .spacer { flex: 1; }
+  /* 板块标题：图标徽章 + 中英双层标题（APP 化，统一各模块页） */
+  .page-head { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .page-head-badge { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; flex:0 0 auto;
+    box-shadow:0 2px 10px rgba(28,32,40,.06); }
+  .page-head-badge svg { width:24px; height:24px; }
+  .page-head-txt { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .page-head-en { font-size:10px; font-weight:800; letter-spacing:.18em; color:var(--text-tertiary); line-height:1; text-transform:uppercase; }
+  .page-head-cn { font-size:var(--fs-h1); font-weight:800; letter-spacing:-.03em; line-height:1.1; }
+  .page-head-desc { color:var(--text-secondary); font-size:12.5px; margin-top:6px; line-height:1.5; }
   .date-chip { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text-secondary);
     background: var(--surface-card); border:1px solid var(--border); border-radius:999px; padding:8px 15px; box-shadow: var(--shadow-card); }
   .date-chip svg { color: var(--text-tertiary); }
@@ -796,9 +805,11 @@
     border-right:1.6px solid var(--text-tertiary); border-bottom:1.6px solid var(--text-tertiary);
     transform:rotate(45deg); transition:transform .15s; }
   .rv-board[open] > summary::after { transform:rotate(-135deg); }
-  .rv-board-ic { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:0 0 auto; }
+  .rv-board-ic { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; flex:0 0 auto; }
+  .rv-board-tt { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .rv-board-en { font-size:9px; font-weight:800; letter-spacing:.16em; color:var(--text-tertiary); line-height:1; text-transform:uppercase; }
   .rv-board-t { font-size:15px; font-weight:800; letter-spacing:-.01em; }
-  .rv-board-n { font-size:11.5px; color:var(--text-tertiary); }
+  .rv-board-n { font-size:11.5px; color:var(--text-tertiary); margin-left:2px; }
   .rv-board-body { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; align-items:start; }
   .rv-board-body .rv-card, .rv-board-body .side-card { border:1px solid var(--border); box-shadow:var(--shadow-card); background:var(--surface-card); border-radius:var(--radius-tile); }
   .rv-board-body .side-card .sh { margin-bottom:8px; }
@@ -1019,8 +1030,8 @@
   .mv-stars i.on { color:#f5b301; }
 
   /* 习惯月历：一行两张嵌套卡，每格独立 7 列日历（与复盘卡片体系一致） */
-  .habit-cal-card .hc-wrap { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:8px; }
-  .habit-cal-card .hc-item { margin-bottom:0; min-width:0; background:var(--surface-nested); border:1px solid var(--border); border-radius:var(--radius-control); padding:12px; }
+  .habit-cal-card .hc-wrap { display:grid; grid-template-columns:repeat(2,260px); gap:12px; margin-top:8px; }
+  .habit-cal-card .hc-item { margin-bottom:0; min-width:0; background:var(--surface-nested); border:1px solid var(--border); border-radius:var(--radius-control); padding:11px 12px; }
   .habit-cal-card .hc-top { display:flex; align-items:center; gap:6px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); }
   .habit-cal-card .hc-name { font-size:12.5px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .habit-cal-card .hc-stat { margin-left:auto; font-size:11px; color:var(--text-secondary); flex:0 0 auto; }
@@ -1467,6 +1478,14 @@ function avgProgress(list){
   return { value:v, sub:`${list.length} 项` };
 }
 const modOf = k => CONFIG.modules.find(m=>m.key===k);
+/* 模块页统一标题（图标徽章 + 中英双层），供各视图复用 */
+const MOD_EN={todo:"Today's Plan",checkin:"Habit Tracker",money:"Finance",note:"Notes",timetable:"Class Schedule",portfolio:"Investments",trades:"Trade Log",intimate:"Health",insight:"Review",settings:"Settings"};
+function pageHeadHTML(key, m, desc){
+  const en=MOD_EN[key]||m.name, color=m.color||"var(--accent)", tint=m.tint||"var(--accent-muted)";
+  return `<div class="page-head"><div class="page-head-badge" style="background:${tint};color:${color}">${icon(m.icon||"grid",24)}</div>
+    <div class="page-head-txt"><span class="page-head-en">${en}</span><h2 class="page-head-cn">${m.name}</h2></div></div>
+    ${desc?`<div class="page-head-desc">${desc}</div>`:""}`;
+}
 /* 模块开关：按顶层模块生效，子模块跟随父模块；关闭只隐藏入口，不删除数据 */
 function isModuleOn(key){
   const m=modOf(key); if(!m) return true;
@@ -2970,7 +2989,7 @@ function renderInsight(){
     return `<details class="rv-board" open>
       <summary class="rv-board-hd">
         <span class="rv-board-ic" style="color:${bm.color};background:${bm.tint}">${icon(bm.icon,16)}</span>
-        <span class="rv-board-t">${BOARD_TITLE[key]||bm.name}</span>
+        <span class="rv-board-tt"><span class="rv-board-en">${MOD_EN[key]||bm.name}</span><span class="rv-board-t">${BOARD_TITLE[key]||bm.name}</span></span>
         <span class="rv-board-n">${n}</span>
       </summary>
       ${hasBody?`<div class="rv-board-body">${body}</div>`:""}
@@ -2991,7 +3010,7 @@ function renderInsight(){
   const isCurMonth=insightMonth===curYM();
   const canNext=!isCurMonth;
 
-  $("#screen").innerHTML=`<div class="header"><div><h2>复盘</h2><p>按所选月份回顾各板块表现 · 记录—执行—统计—反馈</p></div></div>
+  $("#screen").innerHTML=`${pageHeadHTML("insight",{name:"复盘",icon:"chart",color:"var(--accent)",tint:"var(--accent-muted)"},"按所选月份回顾各板块表现 · 记录—执行—统计—反馈")}
 
 
     <div class="sec-title rv-month-only" style="margin-top:28px">
@@ -3076,7 +3095,7 @@ function renderModule(key){
   // 周期预测是「当前状态」，归到亲密健康模块页，不进入月度复盘
   if(m.type==="intimate"){ mainContent = cycleCardHTML() + mainContent; }
 
-  $("#screen").innerHTML=`<div class="header"><div><h2>${m.name}</h2><p>${m.desc}</p></div></div>
+  $("#screen").innerHTML=`${pageHeadHTML(key,m,m.desc)}
     <div class="toolbar">
       ${viewSwitcher}
       <div class="spacer"></div>${(data.__trash||[]).some(e=>e.key===key)?`<button class="btn ghost" id="btn-trash">${icon("trash",14,2.2)}回收站 <span class="badge count">${(data.__trash||[]).filter(e=>e.key===key).length}</span></button>`:''}${(m.type==="intimate")?`<button class="btn ghost" id="btn-cycle">${icon("heart",14,2.2)}周期</button>`:''}<button class="btn" id="btn-new">${icon("plus",16,2.2)}新建</button></div>
@@ -3296,7 +3315,7 @@ function renderTimetable(key){
 
   const head="";
 
-  $("#screen").innerHTML=`<div class="header"><div><h2>${m.name}</h2><p>${m.desc}</p></div></div>
+  $("#screen").innerHTML=`${pageHeadHTML(key,m,m.desc)}
     <div class="toolbar">
       <div style="font-size:12px;color:var(--text-secondary)">点击空白格添加课程 · 点击课程编辑 · 鼠标悬停显示删除 · <span style="color:var(--module-5);font-weight:700">紫色</span>为补习课</div>
       <div class="spacer"></div>
@@ -4284,7 +4303,7 @@ function renderGroup(groupKey){
   }).join("");
   // 子模块入口渲染到屏幕
   const sm = modOf(cur);
-  $("#screen").innerHTML = `<div class="header"><div><h2>${m.name}</h2><p>${m.desc}</p></div><div class="spacer"></div></div>
+  $("#screen").innerHTML = `${pageHeadHTML(cur,m,m.desc)}<div class="spacer"></div>
     <div class="sub-tabs b12">${tabs}</div>
     <div id="sub-content"></div>`;
   // 绑定 tab 切换
@@ -4321,7 +4340,7 @@ function renderGroupTradesShell(){
     return `<button class="seg-tab ${active}" data-sub="${sk}">${icon(sm.icon||"circle",14,2)}${sm.name}</button>`;
   }).join("");
   // 渲染顶部 tab，下面是 trades 内容
-  $("#screen").innerHTML = `<div class="header"><div><h2>投资看板</h2><p>${m.desc}</p></div><div class="spacer"></div></div>
+  $("#screen").innerHTML = `${pageHeadHTML("portfolio",m,m.desc)}<div class="spacer"></div>
     <div class="sub-tabs b12">${tabs}</div>
     <div id="sub-content"></div>`;
   $("#screen").querySelectorAll(".seg-tab").forEach(b=>{
@@ -4890,7 +4909,7 @@ async function renderPortfolio(){
       <button class="btn ghost sm" id="pf-token-btn">${icon("key",10)} 设置 Token</button>
     </div>`;
 
-  $("#screen").innerHTML = `<div class="header"><div><h2>${m.name}</h2><p>${m.desc}</p></div></div>
+  $("#screen").innerHTML = `${pageHeadHTML("portfolio",m,m.desc)}
     <div class="toolbar">
     <button class="btn" id="pf-refresh">${icon("refresh",14)} 刷新行情</button>
     <button class="btn" id="pf-trade-add">${icon("exchange",14)} 记一笔交易</button>
