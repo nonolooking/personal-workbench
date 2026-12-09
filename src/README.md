@@ -29,6 +29,7 @@
 | 🏫 **学校课表** | — | 周一至周日课程、课外自定义时段；单/双周课表、教师/教室/作业 |
 | 📈 **投资看板** | 持仓 · 交易流水 | 持仓盈亏、大盘指数、买卖流水；免 token 行情 + 加权成本会计 + 多资产类 |
 | 💗 **亲密健康** | — | 身体 / 亲密健康记录（时间·对象·保护措施·时长·评分·心情）轻量追踪 |
+| 🗓️ **统一日历** | — | 月 / 周 / 年 / 时间轴四视图，聚合待办、习惯、收支、日记、课表、健康；完成热力图与来源筛选 |
 
 > 笔记模块的「收藏」功能已废弃，当前仅保留日记。
 
@@ -138,6 +139,20 @@ npx serve .
    const SUPABASE_KEY = "<你的 anon key>";
    ```
 
+### 日历订阅（只读）
+
+设置 → 数据备份 → 日历订阅 会生成一个专用令牌和订阅链接，可加入 Apple 日历 / Google 日历。订阅内容包含未完成待办、未来固定收支和每周课表，随云端数据更新。未登录时仍可点「下载 .ics」一次性导入。
+
+启用自动更新需要先部署 Supabase Edge Function（Supabase 会自动注入 `SUPABASE_SERVICE_ROLE_KEY`）：
+
+```bash
+supabase login
+supabase link --project-ref enyailjgtxksovkixbot
+supabase functions deploy calendar-ics
+```
+
+函数源码在 `src/supabase/functions/calendar-ics/index.ts`，通过 `data->__calToken` 查找用户，不需要新增数据库字段或改 RLS。
+
 ---
 
 ## 📈 投资看板：行情与记账说明
@@ -187,6 +202,9 @@ proxy: "/.netlify/functions/quote?url="   // 留空则退回公共代理
     ├── assets/                 # 头像 avatar.jpg / 横幅 greet-banner.jpg
     ├── netlify/
     │   └── functions/          # （可选）自托管行情代理目录，默认留空
+    ├── supabase/
+    │   └── functions/
+    │       └── calendar-ics/   # 只读日历订阅 Edge Function
     └── README.md
 ```
 

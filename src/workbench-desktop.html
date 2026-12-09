@@ -1235,6 +1235,105 @@
   /* 弹窗：轻阴影、细边框 */
   .modal { box-shadow: var(--shadow-overlay); border:1px solid var(--border); }
 
+  /* ============================================================
+     UNIFIED CALENDAR — 月 / 周 / 年 / 时间轴
+     语义色 · 4 档热力图 · 细线卡片 · 粘性表头
+     ============================================================ */
+  .ucal-wrap { margin-top:10px; }
+  .ucal-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-bottom:10px; border-bottom:1px solid var(--border); }
+  .ucal-title { font-size:18px; font-weight:700; letter-spacing:-.01em; }
+  .ucal-nav { display:flex; align-items:center; gap:4px; margin-left:auto; }
+  .ucal-nav button { width:26px; height:26px; border:1px solid var(--border); border-radius:7px; background:var(--surface-card); color:var(--text-secondary); font-size:14px; cursor:pointer; }
+  .ucal-nav button:hover { background:var(--surface-nested); color:var(--accent); }
+  .ucal-nav .ucal-today { width:auto; height:auto; min-width:42px; border:1px solid var(--border) !important; border-radius:7px; background:var(--surface-card); color:var(--text-secondary) !important; padding:4px 9px; font-size:11.5px; line-height:1.4; white-space:nowrap; cursor:pointer; }
+  .ucal-today:hover { background:var(--accent-muted); color:var(--accent) !important; }
+  .ucal-seg { display:flex; gap:2px; padding:2px; background:var(--surface-nested); border:1px solid var(--border); border-radius:8px; }
+  .ucal-seg .ucal-v { padding:4px 10px; font-size:11.5px; color:var(--text-secondary); border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .ucal-seg .ucal-v.on { background:var(--surface-card); color:var(--accent); font-weight:700; box-shadow:var(--shadow-card); }
+  .ucal-src { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+  .ucal-src-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid var(--border); border-radius:999px; background:var(--surface-card); color:var(--text-tertiary); font-size:11.5px; cursor:pointer; transition:background .16s, color .16s; }
+  .ucal-src-chip.on { background:var(--accent-muted); color:var(--accent); border-color:transparent; }
+  .ucal-src-chip i { width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .ucal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+  .ucal-dow { text-align:center; font-size:11px; color:var(--text-tertiary); padding:4px 0 6px; }
+  .ucal-cell { position:relative; min-height:86px; padding:5px; border:1px solid var(--border); border-radius:8px; background:var(--surface-card); cursor:pointer; overflow:hidden; transition:outline .18s, background .18s; }
+  .ucal-cell:hover { outline:1px solid var(--border-input); }
+  .ucal-cell.other { opacity:.48; }
+  .ucal-cell.today { border-color:var(--accent); }
+  .ucal-cell.selected { outline:2px solid var(--accent); outline-offset:-2px; }
+  .ucal-cell.heat-1 { background:color-mix(in srgb, var(--accent) 5%, var(--surface-card)); }
+  .ucal-cell.heat-2 { background:color-mix(in srgb, var(--accent) 10%, var(--surface-card)); }
+  .ucal-cell.heat-3 { background:color-mix(in srgb, var(--accent) 17%, var(--surface-card)); }
+  .ucal-cell.heat-4 { background:color-mix(in srgb, var(--accent) 26%, var(--surface-card)); }
+  .ucal-daynum { font-size:11px; font-weight:700; color:var(--text-secondary); text-align:right; }
+  .ucal-cell.today .ucal-daynum { background:var(--accent); color:var(--on-accent); border-radius:999px; padding:1px 5px; }
+  .ucal-dots { display:flex; align-items:center; gap:3px; margin:3px 0; min-height:7px; }
+  .ucal-dot { width:5px; height:5px; border-radius:50%; flex:0 0 auto; }
+  .ucal-more { font-size:9px; color:var(--text-tertiary); }
+  .ucal-minis { display:flex; flex-direction:column; gap:2px; }
+  .ucal-mini { font-size:10px; line-height:1.35; color:var(--text); background:var(--surface-nested); border-radius:4px; padding:1px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ucal-mini:hover { background:var(--accent-muted); }
+  .ucal-mtime { color:var(--accent); font-weight:700; margin-right:3px; }
+  .ucal-done { text-decoration:line-through; color:var(--text-tertiary); }
+  .ucal-grid.week .ucal-cell { min-height:190px; }
+  .ucal-year { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+  .ucal-y-month { background:var(--surface-card); border:1px solid var(--border); border-radius:10px; padding:10px; }
+  .ucal-y-h { font-size:12px; font-weight:700; margin-bottom:7px; }
+  .ucal-y-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .ucal-y-cell { aspect-ratio:1; border-radius:3px; background:var(--surface-nested); cursor:pointer; transition:outline .16s; }
+  .ucal-y-cell:hover { outline:1px solid var(--border-input); }
+  .ucal-y-cell.today { outline:2px solid var(--accent); outline-offset:-1px; }
+  .ucal-y-cell.heat-1 { background:color-mix(in srgb, var(--accent) 18%, var(--surface-nested)); }
+  .ucal-y-cell.heat-2 { background:color-mix(in srgb, var(--accent) 34%, var(--surface-nested)); }
+  .ucal-y-cell.heat-3 { background:color-mix(in srgb, var(--accent) 52%, var(--surface-nested)); }
+  .ucal-y-cell.heat-4 { background:color-mix(in srgb, var(--accent) 72%, var(--surface-nested)); }
+  .ucal-timeline { margin-top:4px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-card); }
+  .ucal-tl-head, .ucal-tl-allday, .ucal-tl-row { display:grid; grid-template-columns:44px repeat(14,minmax(58px,1fr)); }
+  .ucal-tl-head { position:sticky; top:0; z-index:3; background:var(--surface-nested); border-bottom:1px solid var(--border); }
+  .ucal-tl-day { grid-column:span 2; text-align:center; padding:7px 2px; font-size:11px; border-left:1px solid var(--border); }
+  .ucal-tl-day.today { color:var(--accent); font-weight:700; }
+  .ucal-tl-allday { position:sticky; top:33px; z-index:2; background:var(--surface-card); border-bottom:1px solid var(--border); min-height:32px; }
+  .ucal-tl-allday-l { font-size:10px; color:var(--text-tertiary); padding:7px 2px; text-align:center; }
+  .ucal-tl-allday-c { grid-column:span 2; border-left:1px solid var(--border); padding:2px; min-width:0; }
+  .ucal-tl-allitem { font-size:9.5px; line-height:1.2; background:var(--surface-nested); border-radius:4px; padding:2px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  .ucal-tl-body { position:relative; max-height:620px; overflow:auto; }
+  .ucal-tl-row { height:64px; border-bottom:1px solid var(--border); }
+  .ucal-tl-label { font-size:10px; color:var(--text-tertiary); padding:3px 2px; text-align:right; }
+  .ucal-tl-cell { border-left:1px solid var(--border); padding:1px; cursor:pointer; min-width:0; }
+  .ucal-tl-cell:hover { background:var(--accent-muted); }
+  .ucal-tl-cell.half { border-left-color:transparent; }
+  .ucal-tl-event { font-size:9.5px; line-height:1.2; background:var(--accent-muted); color:var(--accent); border-radius:4px; padding:2px 3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .ucal-tl-event.done { background:var(--surface-nested); color:var(--text-tertiary); text-decoration:line-through; }
+  .ucal-tl-now { position:absolute; left:0; right:0; height:0; border-top:1px solid var(--danger); z-index:4; pointer-events:none; }
+  .ucal-tl-now span { position:absolute; left:2px; top:-7px; background:var(--danger); color:var(--on-accent); font-size:9px; padding:0 3px; border-radius:3px; }
+  .ucal-daypanel { margin-top:14px; background:var(--surface-card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .ucal-daypanel-h { display:flex; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+  .ucal-daypanel-h b { font-size:13px; }
+  .ucal-daypanel-h .spacer { flex:1; }
+  .ucal-events { display:flex; flex-direction:column; }
+  .ucal-event-row { display:flex; align-items:center; gap:9px; padding:8px 2px; border-bottom:1px solid var(--border); cursor:pointer; }
+  .ucal-event-row:last-child { border-bottom:none; }
+  .ucal-event-row:hover { background:var(--surface-nested); }
+  .ucal-ev-ic { width:24px; height:24px; border-radius:7px; display:grid; place-items:center; background:var(--surface-nested); flex:0 0 auto; }
+  .ucal-ev-time { font-size:11px; color:var(--accent); font-weight:700; min-width:38px; }
+  .ucal-ev-title { font-size:12.5px; flex:1; }
+  .ucal-ev-src { font-size:10.5px; color:var(--text-tertiary); }
+  .ucal-empty { padding:18px; text-align:center; color:var(--text-tertiary); font-size:12px; }
+  .cal-sub-box { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .cal-sub-box input { flex:1; min-width:180px; font-size:11px; padding:6px 8px; }
+  @media (max-width:640px){
+    .ucal-title { font-size:16px; }
+    .ucal-nav { width:100%; margin-left:0; }
+    .ucal-seg { margin-left:auto; }
+    .ucal-grid { gap:3px; }
+    .ucal-cell { min-height:74px; padding:4px; }
+    .ucal-grid.week .ucal-cell { min-height:150px; }
+    .ucal-minis { display:none; }
+    .ucal-timeline { overflow-x:auto; }
+    .ucal-tl-head, .ucal-tl-allday, .ucal-tl-row { min-width:640px; }
+    .ucal-year { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1556,7 +1655,7 @@ function avgProgress(list){
 }
 const modOf = k => CONFIG.modules.find(m=>m.key===k);
 /* 模块页统一标题（图标徽章 + 中英双层），供各视图复用 */
-const MOD_EN={todo:"Today's Plan",checkin:"Habit Tracker",money:"Finance",note:"Notes",timetable:"Class Schedule",portfolio:"Investments",trades:"Trade Log",intimate:"Health",insight:"Review",settings:"Settings"};
+const MOD_EN={todo:"Today's Plan",checkin:"Habit Tracker",money:"Finance",note:"Notes",timetable:"Class Schedule",portfolio:"Investments",trades:"Trade Log",intimate:"Health",calendar:"Unified Calendar",insight:"Review",settings:"Settings"};
 function pageHeadHTML(key, m, desc){
   const en=MOD_EN[key]||m.name, color=m.color||"var(--accent)", tint=m.tint||"var(--accent-muted)";
   return `<div class="page-head"><div class="page-head-badge" style="background:${tint};color:${color}">${icon(m.icon||"grid",24)}</div>
@@ -2544,7 +2643,7 @@ function wireHome(){
   // 就地打卡 / 完成
   $("#screen").querySelectorAll(".js-pin-chk").forEach(el=>el.onclick=e=>{
     e.stopPropagation(); const m=modOf(el.dataset.mkey), x=find(el); if(!x) return;
-    if(m.type==="todo"){ x.done=!x.done; }
+    if(m.type==="todo"){ x.done=!x.done; if(x.done) x.doneAt=isoToday(); else delete x.doneAt; }
     else if(m.type==="checkin"){ x.log=x.log||{}; const t=today(); x.log[t]?delete x.log[t]:x.log[t]=true; }
     persist();
   });
@@ -2988,17 +3087,21 @@ function renderSettings(){
     <div class="settings-group"><div class="settings-group-t">数据备份</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("download",17)}</span><div class="set-body"><div class="set-t">导出全量备份</div><div class="set-s">业务数据 + 照片/录音，打包为 ZIP</div></div><button class="set-btn" id="set-export">导出</button></div>
       <div class="set-row"><span class="set-ic">${icon("upload",17)}</span><div class="set-body"><div class="set-t">导入全量备份</div><div class="set-s">从 ZIP 恢复全部数据与媒体</div></div><button class="set-btn" id="set-import">导入</button></div>
+      <div class="set-row"><span class="set-ic">${icon("calendar",17)}</span><div class="set-body"><div class="set-t">日历订阅</div><div class="set-s">${sync.user?"只读订阅链接，加入 Apple / Google 日历后自动更新":"登录后订阅链接才会随数据更新；现在可先下载 .ics 导入"}</div>
+        <div class="cal-sub-box"><input id="cal-sub-url" value="${attr(calendarSubscribeURL())}" readonly onclick="this.select()"/><button class="set-btn" id="cal-copy">复制</button><button class="set-btn" id="cal-dl">下载 .ics</button></div></div></div>
     </div></div>
     <div class="settings-group"><div class="settings-group-t">功能模块</div><div class="settings-card">${moduleRows}</div>
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v23</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v24</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
   $("#set-export").onclick=e=>backup.exportFull(e.currentTarget);
   $("#set-import").onclick=()=>$("#fullInput").click();
+  $("#cal-copy").onclick=e=>copyCalendarURL(e.currentTarget);
+  $("#cal-dl").onclick=()=>downloadICS();
   $("#btn-check-update").onclick=async()=>{
     const st=$("#ver-status"); if(!("serviceWorker" in navigator)){ st.textContent="当前浏览器不支持自动更新，请手动刷新"; return; }
     st.textContent="正在检查…";
@@ -3006,7 +3109,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="23"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="24"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -3165,7 +3268,7 @@ function renderModule(key){
   // 日历视图内容
   let mainContent="";
   if((m.type==="todo" && todoView==="calendar") || (m.type==="intimate" && intimateViewMode==="calendar")){
-    mainContent = (m.type==="todo") ? renderTodoCalendar(key, all, searchQ) : intimateCalendarHTML(intimateYM);
+    mainContent = (m.type==="todo") ? renderUnifiedCalendar() : intimateCalendarHTML(intimateYM);
   } else {
     // 待办清单默认隐藏已完成，可点“显示已完成”临时展开；记账本“全部记录”仅显示当月支出
     let listItems = it;
@@ -3211,16 +3314,8 @@ function renderModule(key){
       todoViewMode=o.dataset.v;
       renderModule(key);
     });
-    // 日历视图：日期点击 → 新建该日待办
-    $("#screen").querySelectorAll(".cal-day[data-add-date]").forEach(el=>el.onclick=()=>{
-      const dt=el.dataset.addDate;
-      openEditor(key,null);
-      setTimeout(()=>{ const di=document.getElementById("f-date"); if(di&&dt) di.value=dt; },0);
-    });
-    $("#screen").querySelectorAll(".cal-item").forEach(el=>el.onclick=(e)=>{
-      e.stopPropagation();
-      openEditor(key,(data[key]).find(i=>i.id==el.dataset.id));
-    });
+    // 统一日历视图：视图/来源/日期/事件接线
+    wireUnifiedCalendar();
   }
   // 亲密健康：视图切换 + 月历导航 + 日期点击新建
   if(m.type==="intimate"){
@@ -3241,73 +3336,280 @@ function renderModule(key){
   wireModule(key);
 }
 
-/* 待办日历视图（月历） */
+/* 统一日历：待办 / 习惯 / 收支 / 日记 / 课表 / 健康 */
 let todoViewMode="list"; // list | calendar
 let showDoneTodos=false; // 待办清单是否显示已完成
 let intimateViewMode="calendar"; // list | calendar（健康默认显示日历）
 let goalCardOpen=false; // 打卡目标卡片是否展开（默认折叠，不占位置）
 let intimateYM=curYM();
 let intimateSelDate=""; // 月历中选中的日期
-function renderTodoCalendar(key, all, q){
-  const todayStr=isoToday();
-  const now=new Date();
-  // 当月第一天的星期（0=周日）
-  const y=now.getFullYear(), mo=now.getMonth();
-  const first=new Date(y,mo,1);
-  const firstDow=first.getDay(); // 0=周日
-  const daysInMonth=new Date(y,mo+1,0).getDate();
-  // 转换为周一开始的偏移
-  const offset=(firstDow+6)%7; // 周一=0
-  // 上月补齐的天数
-  const prevDays=Array.from({length:offset},(_,i)=>{
-    const d=new Date(y,mo, i-offset+1);
-    return d.toISOString().slice(0,10);
-  });
-  const monthDays=Array.from({length:daysInMonth},(_,i)=>{
-    const d=new Date(y,mo,i+1);
-    return d.toISOString().slice(0,10);
-  });
-  const cells=[...prevDays, ...monthDays];
-  // 补齐到 6 行 42 格
-  while(cells.length<42){ const d=new Date(y,mo,daysInMonth+(cells.length-offset-monthDays.length)+1); cells.push(d.toISOString().slice(0,10)); }
 
-  // 按 date 分组待办
-  const byDate={};
-  all.forEach(x=>{
-    const dt=x.date||todayStr;
-    (byDate[dt]=byDate[dt]||[]).push(x);
+const CAL_SOURCES = {
+  todo:      { label:"待办", icon:"list",     color:"var(--accent)" },
+  checkin:   { label:"习惯", icon:"leaf",     color:"var(--module-1)" },
+  money:     { label:"收支", icon:"wallet",   color:"var(--module-4)" },
+  note:      { label:"日记", icon:"pen",      color:"var(--module-5)" },
+  timetable: { label:"课表", icon:"school",   color:"var(--module-2)" },
+  intimate:  { label:"健康", icon:"heart",    color:"var(--module-8)" },
+};
+function calStateInit(){
+  data.__calView = data.__calView || "month";
+  data.__calAnchor = data.__calAnchor || isoToday();
+  data.__calSelected = data.__calSelected || isoToday();
+  data.__calSources = data.__calSources || {};
+}
+calStateInit();
+function calSourceOn(k){ return data.__calSources[k] !== false; }
+function calParts(s){ const [y,m,d]=String(s).split("-").map(Number); return {y:y||1970,m:m||1,d:d||1}; }
+function calISO(y,m,d){ return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+function calAddDays(s,n){ const p=calParts(s), dt=new Date(p.y,p.m-1,p.d+n); return calISO(dt.getFullYear(),dt.getMonth()+1,dt.getDate()); }
+function calAddYM(ym,n){ const [y,m]=ym.split("-").map(Number), dt=new Date(y,m-1+n,1); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`; }
+function calLastDay(ym){ const [y,m]=ym.split("-").map(Number); return new Date(y,m,0).getDate(); }
+function calMonthCells(anchor){
+  const p=calParts(anchor), first=new Date(p.y,p.m-1,1);
+  const offset=(first.getDay()+6)%7, days=new Date(p.y,p.m,0).getDate(), out=[];
+  for(let i=1-offset;i<43-offset;i++){ const d=new Date(p.y,p.m-1,i); out.push(calISO(d.getFullYear(),d.getMonth()+1,d.getDate())); }
+  return { cells:out, offset, days };
+}
+function calBucket(t){
+  const [h,m]=String(t||"00:00").split(":").map(Number);
+  return `${String(h||0).padStart(2,"0")}:${String(Math.floor((m||0)/30)*30).padStart(2,"0")}`;
+}
+function calRecurringForDate(dt){
+  if(!calSourceOn("money")) return [];
+  const ym=dt.slice(0,7), out=[];
+  (data.recurring||[]).forEach(r=>{
+    if(r.active===false) return;
+    if(r.sinceYM && ym<r.sinceYM) return;
+    if(r.endYM && ym>r.endYM) return;
+    const last=calLastDay(ym), day=r.day==="L"?last:(+r.day||1);
+    if(day<1||day>last || calISO(+ym.slice(0,4),+ym.slice(5,7),day)!==dt) return;
+    if((data.money||[]).some(x=>x.recId===r.id && x.recYM===ym)) return;
+    out.push({ src:"money", id:r.id, title:`${r.title||"固定收支"}${r.type==="income"?" · 收":" · 支"}`, time:"", done:false, color:"var(--module-4)", icon:"wallet", heat:false, recurring:true });
   });
-
-  const dowHd=["一","二","三","四","五","六","日"]
-    .map(d=>`<div class="cal-dow">${d}</div>`).join("");
-
+  return out;
+}
+function calTimetableForDate(dt){
+  if(!calSourceOn("timetable")) return [];
+  const dow=((new Date(dt+"T00:00:00").getDay()+6)%7)+1;
+  return (data.timetable||[]).filter(x=>(+x.day)===dow).map(x=>{
+    let time="", endTime="";
+    if(x.customSlot){ time=x.startTime||""; endTime=x.endTime||""; }
+    else { const rt=(TT_PERIOD_TIME[x.period]||"").split("~"); time=rt[0]||""; endTime=rt[1]||""; }
+    return { src:"timetable", id:x.id, title:x.subject||"课程", time, endTime, place:x.location||"", done:false, color:"var(--module-2)", icon:"school", heat:false };
+  });
+}
+function calEventsForDate(dt){
+  const out=[];
+  if(calSourceOn("todo")) (data.todo||[]).forEach(x=>{
+    if((x.date||isoToday())===dt) out.push({ src:"todo", id:x.id, title:x.title||"未命名任务", time:x.time||"", done:!!x.done, color:"var(--accent)", icon:"list", heat:!!x.done });
+  });
+  if(calSourceOn("checkin")) (data.checkin||[]).forEach(x=>{
+    if(x.log && x.log[dt]) out.push({ src:"checkin", id:x.id, title:`${x.title||"习惯"} · 已打卡`, time:"", done:true, color:"var(--module-1)", icon:"leaf", heat:true });
+  });
+  if(calSourceOn("money")){
+    (data.money||[]).forEach(x=>{ if(x.date===dt) out.push({ src:"money", id:x.id, title:`${x.title||"收支"} ${x.type==="income"?"+":"-"}¥${x.amount||0}`, time:"", done:false, color:"var(--module-4)", icon:"wallet", heat:true, recurring:!!x.recId }); });
+    calRecurringForDate(dt).forEach(e=>out.push(e));
+  }
+  if(calSourceOn("note")) (data.note||[]).forEach(x=>{
+    if(x.date===dt) out.push({ src:"note", id:x.id, title:x.title||"日记", time:"", done:false, color:"var(--module-5)", icon:"pen", heat:true });
+  });
+  if(calSourceOn("intimate")) (data.intimate||[]).forEach(x=>{
+    if(x.date===dt) out.push({ src:"intimate", id:x.id, title:`${x.behavior==="solo"?"自我照护":"亲密记录"} · ${x.duration||0}分钟`, time:"", done:false, color:"var(--module-8)", icon:"heart", heat:true });
+  });
+  calTimetableForDate(dt).forEach(e=>out.push(e));
+  out.sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99") || String(a.title).localeCompare(String(b.title)));
+  return out;
+}
+function calHeatLevel(evs){
+  const n=evs.filter(e=>e.heat).length;
+  return n<=0?0:n===1?1:n<=3?2:n<=6?3:4;
+}
+function ucalHeader(){
+  const v=data.__calView, a=data.__calAnchor, p=calParts(a);
+  const title = v==="year" ? `${p.y}年` : v==="timeline" ? `${p.y}年${p.m}月 · 时间轴` : `${p.y}年 ${p.m}月`;
+  const opts=[["month","月"],["week","周"],["year","年"],["timeline","时间轴"]]
+    .map(([k,l])=>`<span class="ucal-v ${v===k?'on':''}" data-v="${k}">${l}</span>`).join("");
+  const chips=Object.keys(CAL_SOURCES).map(k=>{ const s=CAL_SOURCES[k], on=calSourceOn(k);
+    return `<span class="ucal-src-chip ${on?'on':''}" data-src="${k}"><i style="background:${s.color}"></i>${s.label}</span>`; }).join("");
+  return `<div class="ucal-head"><span class="ucal-title">${title}</span>
+    <div class="ucal-seg">${opts}</div>
+    <div class="ucal-nav"><button class="ucal-today" title="回到今天">今天</button><button class="ucal-prev" title="上一个">‹</button><button class="ucal-next" title="下一个">›</button></div></div>
+    <div class="ucal-src">${chips}</div>`;
+}
+function ucalMini(e){
+  return `<div class="ucal-mini ${e.done?'ucal-done':''}" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${e.time?`<span class="ucal-mtime">${esc(e.time)}</span>`:''}${esc(e.title)}</div>`;
+}
+function ucalMonthHTML(anchor, week){
+  const cells=week?weekKeys(anchor):calMonthCells(anchor).cells, today=isoToday();
+  const dow=["一","二","三","四","五","六","日"].map(d=>`<div class="ucal-dow">${d}</div>`).join("");
   const grid=cells.map(dt=>{
-    const dayNum=+dt.slice(8,10);
-    const isToday=dt===todayStr;
-    const isCurMonth=dt.slice(0,7)===`${y}-${String(mo+1).padStart(2,'0')}`;
-    const list=(byDate[dt]||[]).filter(x=>{
-      if(!q) return true;
-      return (x.title||"").toLowerCase().includes(q) || (x.note||"").toLowerCase().includes(q);
-    });
-    const items=list.slice(0,3).map(x=>
-      `<div class="cal-item ${x.done?'done':''}" data-id="${x.id}">
-        ${x.time?`<span class="cal-time">${esc(x.time)}</span>`:''}
-        <span class="cal-txt">${esc(x.title||"")}</span>
-      </div>`).join("");
-    const more=list.length>3?`<div class="cal-more">+${list.length-3}</div>`:'';
-    return `<div class="cal-day ${isToday?'today':''} ${isCurMonth?'':'other-month'}" data-add-date="${dt}">
-      <div class="cal-day-num">${dayNum}</div>
-      <div class="cal-items">${items}${more}</div>
+    const evs=calEventsForDate(dt), p=calParts(dt);
+    const cls=[dt===today?"today":"", dt.slice(0,7)!==anchor.slice(0,7)?"other":"", dt===data.__calSelected?"selected":"", `heat-${calHeatLevel(evs)}`].filter(Boolean).join(" ");
+    return `<div class="ucal-cell ${cls}" data-date="${dt}" title="${dt} · ${evs.length} 项">
+      <div class="ucal-daynum">${p.d}</div>
+      <div class="ucal-dots">${evs.slice(0,3).map(e=>`<i class="ucal-dot" style="background:${e.color}"></i>`).join("")}${evs.length>3?`<span class="ucal-more">+${evs.length-3}</span>`:''}</div>
+      ${week?`<div class="ucal-minis">${evs.slice(0,4).map(ucalMini).join("")}</div>`:`<div class="ucal-minis">${evs.slice(0,2).map(ucalMini).join("")}</div>`}
     </div>`;
   }).join("");
+  return `<div class="ucal-grid ${week?'week':''}">${dow}${grid}</div>`;
+}
+function ucalYearHTML(anchor){
+  const y=+anchor.slice(0,4), today=isoToday();
+  const months=[];
+  for(let m=1;m<=12;m++){
+    const {cells}=calMonthCells(calISO(y,m,1));
+    const grid=cells.slice(0,35).map(dt=>{
+      const evs=calEventsForDate(dt), h=calHeatLevel(evs);
+      return `<div class="ucal-y-cell heat-${h} ${dt===today?'today':''}" data-date="${dt}" title="${dt} · ${evs.filter(e=>e.heat).length} 项"></div>`;
+    }).join("");
+    months.push(`<div class="ucal-y-month"><div class="ucal-y-h">${m}月</div><div class="ucal-y-grid">${grid}</div></div>`);
+  }
+  return `<div class="ucal-year">${months.join("")}</div>`;
+}
+function ucalTimelineHTML(anchor){
+  const days=weekKeys(anchor), today=isoToday();
+  const head=`<div></div>`+days.map((dt,i)=>`<div class="ucal-tl-day ${dt===today?'today':''}">${"一二三四五六日"[i]} ${+dt.slice(8)}</div>`).join("");
+  const all=`<div class="ucal-tl-allday-l">全天</div>`+days.map(dt=>{
+    const evs=calEventsForDate(dt).filter(e=>!e.time);
+    return `<div class="ucal-tl-allday-c">${evs.slice(0,2).map(e=>`<div class="ucal-tl-allitem" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-allitem">+${evs.length-2}</div>`:''}</div>`;
+  }).join("");
+  const rows=[];
+  for(let h=0;h<24;h++){
+    ["00","30"].forEach(half=>{
+      const time=`${String(h).padStart(2,"0")}:${half}`;
+      const cells=days.map(dt=>{
+        const evs=calEventsForDate(dt).filter(e=>e.time && calBucket(e.time)===time);
+        return `<div class="ucal-tl-cell ${half==='30'?'half':''}" data-date="${dt}" data-time="${time}">${evs.slice(0,2).map(e=>`<div class="ucal-tl-event ${e.done?'done':''}" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-event">+${evs.length-2}</div>`:''}</div>`;
+      }).join("");
+      rows.push(`<div class="ucal-tl-row">${half==='00'?`<div class="ucal-tl-label">${String(h).padStart(2,"0")}:00</div>`:`<div></div>`}${cells}</div>`);
+    });
+  }
+  const n=new Date(), top=(n.getHours()+n.getMinutes()/60)*64;
+  const nowLine=`<div class="ucal-tl-now" style="top:${top}px"><span>${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}</span></div>`;
+  return `<div class="ucal-timeline"><div class="ucal-tl-head">${head}</div><div class="ucal-tl-allday">${all}</div><div class="ucal-tl-body">${rows.join("")}${nowLine}</div></div>`;
+}
+function ucalDayPanelHTML(dt){
+  const evs=calEventsForDate(dt), wd="日一二三四五六"[new Date(dt+"T00:00:00").getDay()];
+  const rows=evs.length?evs.map(e=>{
+    const s=CAL_SOURCES[e.src]||{label:e.src,icon:"grid",color:"var(--accent)"};
+    return `<div class="ucal-event-row" data-src="${e.src}" data-id="${e.id}">
+      <span class="ucal-ev-ic" style="color:${s.color}">${icon(s.icon,14)}</span>
+      <span class="ucal-ev-time">${e.time?esc(e.time):"全天"}</span>
+      <span class="ucal-ev-title ${e.done?'ucal-done':''}">${esc(e.title)}${e.place?` · ${esc(e.place)}`:''}</span>
+      <span class="ucal-ev-src">${s.label}</span></div>`;
+  }).join(""):`<div class="ucal-empty">这一天还没有记录</div>`;
+  return `<div class="ucal-daypanel"><div class="ucal-daypanel-h"><b>${dt} 周${wd}</b><span class="ucal-more">共 ${evs.length} 项</span><span class="spacer"></span><button class="btn sm" id="ucal-add">${icon("plus",13,2.2)} 添加到这天</button></div><div class="ucal-events">${rows}</div></div>`;
+}
+function renderUnifiedCalendar(){
+  calStateInit();
+  const v=data.__calView, a=data.__calAnchor;
+  const body = v==="year" ? ucalYearHTML(a) : v==="timeline" ? ucalTimelineHTML(a) : ucalMonthHTML(a, v==="week");
+  return `<div class="ucal-wrap" id="ucal">${ucalHeader()}${body}${v==="year"?"":ucalDayPanelHTML(data.__calSelected)}</div>`;
+}
+function openCalendarEvent(src,id){
+  const arr=data[src]||[], item=arr.find(x=>String(x.id)===String(id));
+  if(item){ openEditor(src,item); return; }
+  if(src==="money"){ const r=(data.recurring||[]).find(x=>String(x.id)===String(id)); if(r) openRecurringModal(r); }
+}
+function wireUnifiedCalendar(){
+  const root=$("#ucal"); if(!root) return;
+  root.querySelectorAll(".ucal-v").forEach(el=>el.onclick=()=>{ data.__calView=el.dataset.v; persist(); });
+  root.querySelectorAll(".ucal-src-chip").forEach(el=>el.onclick=()=>{ data.__calSources=data.__calSources||{}; const k=el.dataset.src; data.__calSources[k]=!calSourceOn(k); persist(); });
+  const prev=root.querySelector(".ucal-prev"), next=root.querySelector(".ucal-next"), todayBtn=root.querySelector(".ucal-today");
+  if(prev) prev.onclick=()=>{ const v=data.__calView,a=data.__calAnchor;
+    if(v==="month") data.__calAnchor=calAddYM(a.slice(0,7),-1)+"-01";
+    else if(v==="year") data.__calAnchor=calISO(+a.slice(0,4)-1,+a.slice(5,7),1);
+    else data.__calAnchor=calAddDays(a,-7);
+    data.__calSelected=data.__calAnchor; persist(); };
+  if(next) next.onclick=()=>{ const v=data.__calView,a=data.__calAnchor;
+    if(v==="month") data.__calAnchor=calAddYM(a.slice(0,7),1)+"-01";
+    else if(v==="year") data.__calAnchor=calISO(+a.slice(0,4)+1,+a.slice(5,7),1);
+    else data.__calAnchor=calAddDays(a,7);
+    data.__calSelected=data.__calAnchor; persist(); };
+  if(todayBtn) todayBtn.onclick=()=>{ data.__calAnchor=isoToday(); data.__calSelected=isoToday(); persist(); };
+  root.querySelectorAll("[data-date]").forEach(el=>el.onclick=(e)=>{
+    if(el.classList.contains("ucal-tl-cell")) return;
+    if(e.target.closest("[data-src]")) return;
+    if(data.__calView==="year"){ data.__calView="month"; data.__calAnchor=el.dataset.date; data.__calSelected=el.dataset.date; }
+    else data.__calSelected=el.dataset.date;
+    persist();
+  });
+  root.querySelectorAll("[data-src][data-id]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); openCalendarEvent(el.dataset.src,el.dataset.id); });
+  root.querySelectorAll(".ucal-tl-cell").forEach(el=>el.onclick=()=>{ if(el.querySelector("[data-src]")) return; openEditor("todo",null,{date:el.dataset.date,time:el.dataset.time}); });
+  const add=root.querySelector("#ucal-add"); if(add) add.onclick=()=>openEditor("todo",null,{date:data.__calSelected});
+  if(data.__calView==="timeline"){ const body=root.querySelector(".ucal-tl-body"); if(body) body.scrollTop=Math.max(0,(new Date().getHours()-1.5)*64); }
+}
+function renderCalendarView(){
+  calStateInit();
+  $("#screen").innerHTML=`${pageHeadHTML("calendar",{name:"统一日历",icon:"calendar",color:"var(--accent)",tint:"var(--accent-muted)"},"待办 · 习惯 · 收支 · 日记 · 课表 · 健康，一页看过")}
+    <div class="toolbar"><div class="spacer"></div><button class="btn" id="ucal-add-top">${icon("plus",16,2.2)}新建待办</button></div>
+    <div class="mod-main">${renderUnifiedCalendar()}</div>`;
+  wireUnifiedCalendar();
+  const add=$("#ucal-add-top"); if(add) add.onclick=()=>openEditor("todo",null,{date:data.__calSelected});
+}
 
-  const monthNames=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
-  return `<div class="todo-cal">
-    <div class="cal-month-hd"><span class="cal-month-title">${y}年 ${monthNames[mo]}</span>
-      <span class="cal-month-sub">点击空白日期添加 · 点击任务编辑</span></div>
-    <div class="cal-dow-row">${dowHd}</div>
-    <div class="cal-grid">${grid}</div>
-  </div>`;
+/* ---------- ICS 日历订阅 ---------- */
+function ensureCalToken(){
+  if(!data.__calToken){
+    const raw=(globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `cal-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    data.__calToken=String(raw).replace(/-/g,"");
+    store.save(); if(sync.user) sync.debouncedPush();
+  }
+  return data.__calToken;
+}
+function calendarSubscribeURL(){
+  return `${SUPABASE_URL}/functions/v1/calendar-ics?token=${encodeURIComponent(ensureCalToken())}`;
+}
+function icsEscape(s){ return String(s??"").replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;"); }
+function icsFold(line){
+  if(line.length<=72) return line;
+  const out=[]; let rest=line;
+  while(rest.length>72){ out.push(rest.slice(0,72)); rest=" "+rest.slice(72); }
+  out.push(rest); return out.join("\r\n");
+}
+function icsTimeEnd(date, time, endTime){
+  const addMin=(t,mins)=>{ const [h,mi]=t.split(":").map(Number); const n=(h*60+mi+mins)%(24*60); return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`; };
+  let end=endTime;
+  if(!end || end<=time) end=addMin(time,60);
+  return `${date.replace(/-/g,"")}T${end.replace(":","")}00`;
+}
+function buildICS(){
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Progress Bar//Unified Calendar//CN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:人生进度条"];
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+  const start=calAddDays(isoToday(),-30), end=calAddDays(isoToday(),365);
+  let d=start, guard=0;
+  while(d<=end && guard++<420){
+    calEventsForDate(d).filter(e=>(e.src==="todo"&&!e.done)||e.src==="timetable"||(e.src==="money"&&e.recurring)).forEach(e=>{
+      lines.push("BEGIN:VEVENT");
+      lines.push(`UID:${e.src}-${e.id}-${d}@lifeprogress.local`);
+      lines.push(`DTSTAMP:${stamp}`);
+      lines.push(`DTSTART${e.time?"":";VALUE=DATE"}:${d.replace(/-/g,"")}${e.time?"T"+e.time.replace(":","")+"00":""}`);
+      if(e.time) lines.push(`DTEND:${icsTimeEnd(d,e.time,e.endTime)}`);
+      lines.push(`SUMMARY:${icsEscape(`[人生进度条] ${e.title}`)}`);
+      lines.push(`DESCRIPTION:${icsEscape(`来源：${(CAL_SOURCES[e.src]||{}).label||e.src}`)}`);
+      lines.push("END:VEVENT");
+    });
+    d=calAddDays(d,1);
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(icsFold).join("\r\n")+"\r\n";
+}
+function downloadICS(){
+  const blob=new Blob([buildICS()],{type:"text/calendar;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="人生进度条-日历.ics";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("已下载 .ics，可导入 Apple / Google 日历");
+}
+async function copyCalendarURL(btn){
+  const url=calendarSubscribeURL();
+  try{ await navigator.clipboard.writeText(url); toast("订阅链接已复制"); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=url; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("订阅链接已复制"); }catch(_){ toast("复制失败，请长按链接手动复制"); }
+    ta.remove();
+  }
+  if(btn){ const old=btn.textContent; btn.textContent="已复制"; setTimeout(()=>btn.textContent=old,1200); }
 }
 
 /* ---------- 课表专用渲染 ---------- */
@@ -3637,7 +3939,7 @@ function longestStreak(log){
 function wireModule(key){ const m=modOf(key);
   $("#screen").querySelectorAll(".js-chk").forEach(el=>el.onclick=e=>{ e.stopPropagation();
     const x=(data[key]).find(i=>i.id==el.dataset.id);
-    if(m.type==="todo") x.done=!x.done;
+    if(m.type==="todo"){ x.done=!x.done; if(x.done) x.doneAt=isoToday(); else delete x.doneAt; }
     else if(m.type==="checkin"){ x.log=x.log||{}; const t=today(); x.log[t]?delete x.log[t]:x.log[t]=true; }
     persist(); });
   $("#screen").querySelectorAll("[data-edit]").forEach(el=>el.onclick=()=>openEditor(key,(data[key]).find(i=>i.id==el.dataset.edit)));
@@ -4357,7 +4659,7 @@ function openTrash(key, keys){
 /* ---------- router / sidebar ---------- */
 function dateStr(){ const n=new Date(); const wd="日一二三四五六"[n.getDay()]; return `${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日 周${wd}`; }
 function go(v){
-  if(v!=="home"&&v!=="insight"&&v!=="settings"&&!isModuleOn(v)) v="home";
+  if(v!=="home"&&v!=="insight"&&v!=="settings"&&v!=="calendar"&&!isModuleOn(v)) v="home";
   view=v; searchQ=""; renderNavActive(); render(); window.scrollTo({top:0});
 }
 function render(){
@@ -4365,6 +4667,7 @@ function render(){
   if(view==="home") renderHome();
   else if(view==="settings") renderSettings();
   else if(view==="insight") renderInsight();
+  else if(view==="calendar") renderCalendarView();
   else if(view==="habits" || view==="notes"){
     // 合并模块：顶部 sub-tabs + 当前子模块内容
     renderGroup(view);
@@ -4453,12 +4756,12 @@ function buildNav(){
   // 只渲染顶层模块（有 parent 字段的子模块不显示在导航）
   const topMods = CONFIG.modules.filter(m=>!m.parent && isModuleOn(m.key));
   // 手机端导航文案精简：桌面显示完整名，手机显示短名（span 切换由 CSS 控制）
-  const NAV_SHORT={home:"首页",todo:"待办",habits:"习惯",money:"记账",notes:"笔记",timetable:"课表",portfolio:"投资",insight:"复盘",intimate:"健康",settings:"设置"};
+  const NAV_SHORT={home:"首页",todo:"待办",habits:"习惯",money:"记账",notes:"笔记",timetable:"课表",portfolio:"投资",calendar:"日历",insight:"复盘",intimate:"健康",settings:"设置"};
   const navLabel=(key,name)=>`<span class="nav-full">${esc(name)}</span><span class="nav-short">${esc(NAV_SHORT[key]||name)}</span>`;
   const html=[`<div class="navi" data-go="home">${icon("home",19)}${navLabel("home","首页")}</div>`,
     `<div class="nav-sep">功能模块</div>`]
     .concat(topMods.map(m=>`<div class="navi" data-go="${m.key}">${icon(m.icon,19)}${navLabel(m.key,m.name)}</div>`))
-    .concat([`<div class="nav-sep">统计</div>`, `<div class="navi" data-go="insight">${icon("chart",19)}${navLabel("insight","复盘")}</div>`, `<div class="navi" data-go="settings">${icon("settings",19)}${navLabel("settings","设置")}</div>`]);
+    .concat([`<div class="nav-sep">统计</div>`, `<div class="navi" data-go="calendar">${icon("calendar",19)}${navLabel("calendar","统一日历")}</div>`, `<div class="navi" data-go="insight">${icon("chart",19)}${navLabel("insight","复盘")}</div>`, `<div class="navi" data-go="settings">${icon("settings",19)}${navLabel("settings","设置")}</div>`]);
   $("#nav").innerHTML=html.join("");
   $("#nav").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
   renderNavActive();
