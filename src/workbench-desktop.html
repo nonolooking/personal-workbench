@@ -1334,6 +1334,140 @@
     .ucal-year { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   }
 
+  /* ============================================================
+     DESIGN LANGUAGE — 一处大胆，其余克制
+     状态色才有含义：主色=可做，灰/虚线=等待，红=逾期，琥珀=今天
+     ============================================================ */
+  :root {
+    --state-action: var(--accent);
+    --state-action-soft: var(--accent-muted);
+    --state-wait: #8b929b;
+    --state-wait-soft: #f2f3f4;
+    --state-overdue: #c0574f;
+    --state-overdue-soft: #f9ece9;
+    --state-today: #a8792f;
+    --state-today-soft: #f7f0e3;
+    --state-done: #a4a39e;
+    --danger: var(--state-overdue);
+    --danger-muted: var(--state-overdue-soft);
+    --gold: var(--state-today);
+    --star: var(--state-today);
+    --radius-group: 12px;
+    /* 模块色只保留极弱区分，不再作为装饰重点 */
+    --module-1: #7f8fa2;
+    --module-2: #7e9b8d;
+    --module-3: #a29a83;
+    --module-4: #a98b80;
+    --module-5: #918ba7;
+    --module-6: #7d92ad;
+    --module-7: #9b8aa8;
+    --module-8: #ad8e9b;
+  }
+
+  /* 标题：iOS 大标题 + 英文 kicker；其余区块标题保持安静 */
+  .page-head-cn { font-size:28px; line-height:1.15; letter-spacing:-.025em; }
+  .page-head-en { color:var(--text-tertiary); }
+  .sec-title::before { background:var(--border-input); width:2px; height:13px; }
+  .quote::before { background:var(--border-input); }
+  .page-head-badge, .tile-h .tic, .modcard .mc-ic, .qbtn .e,
+  .set-ic, .rv-board-ic, .hero-ic, .rec-card .rc-t::before {
+    background:var(--surface-nested) !important;
+    color:var(--text-secondary) !important;
+    border:1px solid var(--border) !important;
+    box-shadow:none !important;
+  }
+
+  /* 按钮：每页只有一个实心主按钮，其余退为轻量描边 */
+  .toolbar .btn:not(#btn-new):not(#ucal-add-top):not(.primary),
+  .modal-f .btn:not(:last-child), .modal-foot .btn:not(:last-child),
+  .btn.sm, .btn.xs {
+    background:var(--surface-card) !important;
+    color:var(--text-secondary) !important;
+    border:1px solid var(--border) !important;
+    box-shadow:none !important;
+  }
+  .toolbar .btn:not(#btn-new):not(#ucal-add-top):not(.primary):hover,
+  .modal-f .btn:not(:last-child):hover, .modal-foot .btn:not(:last-child):hover,
+  .btn.sm:hover, .btn.xs:hover { background:var(--surface-nested) !important; color:var(--text) !important; }
+  #btn-new, #ucal-add-top, .modal-f .btn:last-child, .modal-foot .btn:last-child {
+    background:var(--state-action) !important;
+    color:var(--on-accent) !important;
+    border-color:transparent !important;
+  }
+
+  /* 圆角分组列表：细分隔线 + 行内留白，去悬浮感 */
+  .rec-grid { gap:8px; }
+  .rec, .rec-card, .mini, .modcard, .settings-card, .rv-card, .tile, .side-card, .qbtn {
+    border-radius:var(--radius-group) !important;
+    border:1px solid var(--border) !important;
+    box-shadow:var(--shadow-card) !important;
+  }
+  .rec:hover, .rec-card:hover, .modcard:hover, .qbtn:hover, .tile:hover {
+    transform:none !important;
+    box-shadow:var(--shadow-hover) !important;
+    border-color:var(--border-input) !important;
+  }
+  .settings-card .set-row + .set-row,
+  .rv-card .rv-row + .rv-row { border-top:1px solid var(--border); }
+  .rec .acts { background:var(--surface-card) !important; }
+
+  /* 状态色：红色只给逾期，琥珀只给今天/预警，灰虚线表示等待或暂停 */
+  .rec .rdate.overdue { color:var(--state-overdue) !important; }
+  .rec .rdate.overdue::before { content:""; display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--state-overdue); margin-right:5px; vertical-align:1px; }
+  .rec-paused, .hcell.off, .tt-week-tag.off { border-style:dashed !important; color:var(--state-wait) !important; opacity:.72; }
+  .rv-row.done .rv-bar > i, .rv-pct.done { background:var(--state-done) !important; color:var(--state-done) !important; }
+  .rv-row.ok .rv-bar > i, .rv-pct.ok { background:var(--state-action) !important; color:var(--state-action) !important; }
+  .rv-row.warn .rv-bar > i, .rv-pct.warn { background:var(--state-today) !important; color:var(--state-today) !important; }
+
+  /* 统一筛选标签 */
+  .chip, .ucal-src-chip {
+    border-radius:999px !important;
+    background:var(--surface-nested) !important;
+    border:1px solid var(--border) !important;
+    color:var(--text-secondary) !important;
+  }
+  .chip.on, .ucal-src-chip.on {
+    background:var(--state-action-soft) !important;
+    border-color:transparent !important;
+    color:var(--state-action) !important;
+  }
+
+  /* 导航指示条：桌面左侧，手机底部 */
+  .navi { position:relative; }
+  .navi.active::before { content:""; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; border-radius:0 3px 3px 0; background:var(--state-action); }
+
+  /* 动效只回应操作：去掉无意义的无限脉冲 */
+  .rec-area .rec-btn.stop, .sync-dot.syncing { animation:none !important; opacity:1 !important; }
+  .rec-area .rec-btn.stop { background:var(--state-wait) !important; color:#fff !important; }
+  .sync-dot.syncing { background:var(--state-wait) !important; }
+
+  /* 日历状态色：今天=琥珀，选中=主色 */
+  .ucal-cell.today { border-color:var(--state-today) !important; }
+  .ucal-cell.today .ucal-daynum { background:var(--state-today) !important; color:var(--on-accent) !important; }
+  .ucal-y-cell.today { outline-color:var(--state-today) !important; }
+  .ucal-tl-day.today { color:var(--state-today) !important; }
+  .ucal-tl-now { border-top-color:var(--state-today) !important; }
+  .ucal-tl-now span { background:var(--state-today) !important; }
+  .ucal-cell.selected { outline-color:var(--state-action) !important; }
+
+  /* 手机端：弹窗改为底部面板，滑入只回应“打开”这一动作 */
+  @media (max-width:640px){
+    .navi.active::before { left:50%; top:auto; bottom:0; transform:translateX(-50%); width:18px; height:3px; border-radius:3px 3px 0 0; }
+    .modal-root { align-items:flex-end !important; padding:0 !important; }
+    .modal-card { width:100% !important; max-width:none !important; border-radius:18px 18px 0 0 !important; max-height:88vh; animation:sheetUp .2s ease !important; }
+    .overlay { align-items:flex-end !important; justify-content:center !important; padding:0 !important; }
+    .overlay .modal { width:100% !important; max-width:none !important; border-radius:18px 18px 0 0 !important; max-height:88vh; animation:sheetUp .2s ease !important; }
+    @keyframes sheetUp { from { transform:translateY(16px); opacity:.6; } }
+  }
+
+  /* 首页收敛：人生进度为状态展示，用中性色；今日列用琥珀语义 */
+  .life-bar i, .life-bar.year i { background:var(--state-done) !important; }
+  .habit-tb .tdcol { background:var(--state-today-soft) !important; }
+
+  /* 金额是信息不是状态：收支数字回归主文色，红色只留给逾期 */
+  .mod-summary .mini .v, .rc-amt { color:var(--text) !important; }
+  .badge.count { background:var(--state-wait) !important; color:var(--on-accent) !important; }
+
 </style>
 </head>
 <body>
@@ -3094,7 +3228,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v24</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v25</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3109,7 +3243,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="24"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="25"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
