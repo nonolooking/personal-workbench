@@ -151,7 +151,7 @@ supabase link --project-ref enyailjgtxksovkixbot
 supabase functions deploy calendar-ics
 ```
 
-函数源码在 `src/supabase/functions/calendar-ics/index.ts`，通过 `data->__calToken` 查找用户，不需要新增数据库字段或改 RLS。
+函数源码在项目根目录的 `supabase/functions/calendar-ics/index.ts`，配套 `supabase/config.toml` 已设置 `verify_jwt = false`（订阅链接不带 Authorization 头）。函数通过 `data->__calToken` 查找用户，不需要新增数据库字段或改 RLS。
 
 ---
 
@@ -202,10 +202,16 @@ proxy: "/.netlify/functions/quote?url="   // 留空则退回公共代理
     ├── assets/                 # 头像 avatar.jpg / 横幅 greet-banner.jpg
     ├── netlify/
     │   └── functions/          # （可选）自托管行情代理目录，默认留空
-    ├── supabase/
-    │   └── functions/
-    │       └── calendar-ics/   # 只读日历订阅 Edge Function
     └── README.md
+```
+
+项目根目录另有 Supabase CLI 工程（不随 `src/` 静态部署）：
+
+```
+supabase/
+├── config.toml              # project_id + calendar-ics verify_jwt=false
+└── functions/
+    └── calendar-ics/        # 只读日历订阅 Edge Function
 ```
 
 ---

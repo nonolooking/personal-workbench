@@ -1,0 +1,6 @@
+project_id = "enyailjgtxksovkixbot"
+
+# 日历订阅链接由 Apple / Google 日历直接访问，不带 Authorization 头，
+# 因此关闭该函数的 JWT 校验；令牌本身放在 query 参数中做访问控制。
+[functions.calendar-ics]
+verify_jwt = false
