@@ -1236,7 +1236,7 @@
   .modal { box-shadow: var(--shadow-overlay); border:1px solid var(--border); }
 
   /* ============================================================
-     UNIFIED CALENDAR — 月 / 周 / 年 / 时间轴
+     UNIFIED CALENDAR — 周 / 时间轴
      语义色 · 4 档热力图 · 细线卡片 · 粘性表头
      ============================================================ */
   .ucal-wrap { margin-top:10px; }
@@ -3228,7 +3228,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v25</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v26</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3243,7 +3243,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="25"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="26"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -3487,7 +3487,7 @@ const CAL_SOURCES = {
   intimate:  { label:"健康", icon:"heart",    color:"var(--module-8)" },
 };
 function calStateInit(){
-  data.__calView = data.__calView || "month";
+  if(data.__calView!=="week" && data.__calView!=="timeline") data.__calView="week";
   data.__calAnchor = data.__calAnchor || isoToday();
   data.__calSelected = data.__calSelected || isoToday();
   data.__calSources = data.__calSources || {};
@@ -3561,8 +3561,8 @@ function calHeatLevel(evs){
 }
 function ucalHeader(){
   const v=data.__calView, a=data.__calAnchor, p=calParts(a);
-  const title = v==="year" ? `${p.y}年` : v==="timeline" ? `${p.y}年${p.m}月 · 时间轴` : `${p.y}年 ${p.m}月`;
-  const opts=[["month","月"],["week","周"],["year","年"],["timeline","时间轴"]]
+  const title = v==="timeline" ? `${p.y}年${p.m}月 · 时间轴` : `${p.y}年${p.m}月 · 周视图`;
+  const opts=[["week","周视图"],["timeline","时间轴"]]
     .map(([k,l])=>`<span class="ucal-v ${v===k?'on':''}" data-v="${k}">${l}</span>`).join("");
   const chips=Object.keys(CAL_SOURCES).map(k=>{ const s=CAL_SOURCES[k], on=calSourceOn(k);
     return `<span class="ucal-src-chip ${on?'on':''}" data-src="${k}"><i style="background:${s.color}"></i>${s.label}</span>`; }).join("");
@@ -3638,8 +3638,8 @@ function ucalDayPanelHTML(dt){
 function renderUnifiedCalendar(){
   calStateInit();
   const v=data.__calView, a=data.__calAnchor;
-  const body = v==="year" ? ucalYearHTML(a) : v==="timeline" ? ucalTimelineHTML(a) : ucalMonthHTML(a, v==="week");
-  return `<div class="ucal-wrap" id="ucal">${ucalHeader()}${body}${v==="year"?"":ucalDayPanelHTML(data.__calSelected)}</div>`;
+  const body = v==="timeline" ? ucalTimelineHTML(a) : ucalMonthHTML(a, true);
+  return `<div class="ucal-wrap" id="ucal">${ucalHeader()}${body}${ucalDayPanelHTML(data.__calSelected)}</div>`;
 }
 function openCalendarEvent(src,id){
   const arr=data[src]||[], item=arr.find(x=>String(x.id)===String(id));
@@ -3651,22 +3651,13 @@ function wireUnifiedCalendar(){
   root.querySelectorAll(".ucal-v").forEach(el=>el.onclick=()=>{ data.__calView=el.dataset.v; persist(); });
   root.querySelectorAll(".ucal-src-chip").forEach(el=>el.onclick=()=>{ data.__calSources=data.__calSources||{}; const k=el.dataset.src; data.__calSources[k]=!calSourceOn(k); persist(); });
   const prev=root.querySelector(".ucal-prev"), next=root.querySelector(".ucal-next"), todayBtn=root.querySelector(".ucal-today");
-  if(prev) prev.onclick=()=>{ const v=data.__calView,a=data.__calAnchor;
-    if(v==="month") data.__calAnchor=calAddYM(a.slice(0,7),-1)+"-01";
-    else if(v==="year") data.__calAnchor=calISO(+a.slice(0,4)-1,+a.slice(5,7),1);
-    else data.__calAnchor=calAddDays(a,-7);
-    data.__calSelected=data.__calAnchor; persist(); };
-  if(next) next.onclick=()=>{ const v=data.__calView,a=data.__calAnchor;
-    if(v==="month") data.__calAnchor=calAddYM(a.slice(0,7),1)+"-01";
-    else if(v==="year") data.__calAnchor=calISO(+a.slice(0,4)+1,+a.slice(5,7),1);
-    else data.__calAnchor=calAddDays(a,7);
-    data.__calSelected=data.__calAnchor; persist(); };
+  if(prev) prev.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,-7); data.__calSelected=data.__calAnchor; persist(); };
+  if(next) next.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,7); data.__calSelected=data.__calAnchor; persist(); };
   if(todayBtn) todayBtn.onclick=()=>{ data.__calAnchor=isoToday(); data.__calSelected=isoToday(); persist(); };
   root.querySelectorAll("[data-date]").forEach(el=>el.onclick=(e)=>{
     if(el.classList.contains("ucal-tl-cell")) return;
     if(e.target.closest("[data-src]")) return;
-    if(data.__calView==="year"){ data.__calView="month"; data.__calAnchor=el.dataset.date; data.__calSelected=el.dataset.date; }
-    else data.__calSelected=el.dataset.date;
+    data.__calSelected=el.dataset.date;
     persist();
   });
   root.querySelectorAll("[data-src][data-id]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); openCalendarEvent(el.dataset.src,el.dataset.id); });
