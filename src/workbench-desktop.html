@@ -364,15 +364,7 @@
     background: var(--accent); color:var(--on-accent); display:grid; place-items:center; border: 2px solid var(--surface-card); }
   .qbtn .l { font-size:13.5px; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-  /* trend panel */
-  .panel { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding:18px; }
-  .panel .ph { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; }
-  .panel .ph svg { color: var(--text-tertiary); }
-  .panel .ph .avg { margin-left:auto; font-size:12px; color:var(--text-secondary); font-weight:500; }
   .trend-svg { width:100%; height:auto; margin-top:14px; display:block; }
-  .trend-x { display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); margin-top:4px; padding:0 6px; }
-  .trend-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; height: 168px;
-    color: var(--text-tertiary); font-size: 13px; margin-top: 8px; }
 
   /* ---------- pinned tasks ---------- */
   .pin-list { display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -638,7 +630,7 @@
   .bento { display:grid; grid-template-columns: repeat(12, 1fr); gap:16px; align-items:stretch; }
   .bento > * { min-width:0; }   /* 允许网格轨道收窄，避免窄屏内容溢出 */
   .b3{grid-column:span 3} .b4{grid-column:span 4} .b5{grid-column:span 5}
-  .b6{grid-column:span 6} .b7{grid-column:span 7} .b8{grid-column:span 8} .b12{grid-column:span 12}
+  .b6{grid-column:span 6} .b7{grid-column:span 7} .b12{grid-column:span 12}
 
   /* 分组标题（EN 副标题 + 中文标题 + 分隔线） */
   .sec-grp { display:flex; align-items:center; gap:11px; margin:24px 2px 12px; }
@@ -854,35 +846,7 @@
   .tc-card.tutoring { border-left-color:var(--module-5); background:color-mix(in srgb, var(--module-5) 8%, var(--surface-nested)); }
   .tc-card.tutoring .tc-sub { color:var(--module-5); }
 
-  /* 番茄钟（暗色·纯净表面） */
-  .pomo { position:relative; overflow:hidden; border-radius:var(--radius-card); text-align:center;
-    background:var(--surface-inverse); color:#f4f3f0; padding:16px 14px; box-shadow:var(--shadow-card);
-    display:flex; flex-direction:column; }
-  .pomo > * { position:relative; z-index:1; }
-  .pomo .pen { font-size:9.5px; font-weight:800; letter-spacing:.16em; opacity:.55; }
-  .pomo .pzh { font-size:13px; font-weight:800; margin-top:3px; }
-  .pomo .ring-wrap { position:relative; width:92px; height:92px; margin:8px auto 8px; }
-  .pomo .ring-wrap svg { transform:rotate(-90deg); }
-  .pomo .ptime { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
-  .pomo .ptime .t { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
-  .pomo .ptime .s { font-size:11px; opacity:.6; }
-  .pomo .pctl { display:flex; gap:8px; justify-content:center; margin-bottom:14px; }
-  .pomo .plink { display:flex; flex-direction:column; gap:5px; margin:6px 0 12px; text-align:left; }
-  .pomo .plink-l { font-size:10.5px; opacity:.7; display:inline-flex; align-items:center; gap:4px; }
-  .pomo .plink-sel { width:100%; padding:6px 8px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
-    border-radius:6px; color:#f4f3f0; font-size:12px; }
-  .pomo .plink-sel optgroup { color:#f4f3f0; font-style:normal; }
-  .pomo .plink-sel option { color:#2a2a2a; background:#f4f3f0; }
-  .pomo .pctl button { border:1px solid rgba(244,243,240,.22); background:rgba(244,243,240,.08); color:#f4f3f0;
-    border-radius:9px; padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; transition:all .15s; }
-  .pomo .pctl button:hover { background:rgba(244,243,240,.16); }
-  .pomo .pctl button.primary { background:#f4f3f0; color:#232220; border-color:#f4f3f0; }
-  .pomo .pstats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .pomo .pstats .ps { background:rgba(244,243,240,.06); border-radius:10px; padding:9px 4px; }
-  .pomo .pstats .pv { font-size:18px; font-weight:800; letter-spacing:-.02em; }
-  .pomo .pstats .pl { font-size:10.5px; opacity:.55; margin-top:2px; }
-
-  /* 在读好书 */
+/* 在读好书 */
   .book-list { display:flex; flex-direction:column; gap:12px; }
   .book-row { display:flex; align-items:center; gap:12px; cursor:pointer; }
   .book-row .spine { width:34px; height:46px; border-radius:5px; flex:0 0 auto; position:relative; box-shadow:var(--shadow-card);
@@ -969,9 +933,6 @@
     body .pf-charts { grid-template-columns: 1fr; }
     body .pf-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     body .pf-table { min-width: 460px; }
-    /* 专注与状态：手机端仍并排展示，不再纵向堆叠占空间 */
-    body .bento-focus { grid-template-columns: 1fr 1fr !important; }
-    body .bento-focus > * { grid-column: auto !important; }
     /* 课表横向滚动 */
     .tt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .tt-grid { min-width: 680px; }
@@ -1595,12 +1556,6 @@ const CONFIG = {
       } },
   ],
 
-  // 本周状态趋势
-  trend: {
-    title:"本周心情曲线", unit:"分",
-    series: d => (Array.isArray(d.__trend) && d.__trend.length===7) ? d.__trend : [],
-  },
-
   // 快速记录按钮（指向父模块）
   quickAdd: [
     { label:"记打卡", icon:"check",  module:"habits",  tint:"#f0dcc0", color:"var(--module-1)" },
@@ -1868,6 +1823,11 @@ const store = {
   save(){ localStorage.setItem(CONFIG.storageKey, JSON.stringify(data)); },
 };
 let data = store.load();
+// 已下线功能（专注番茄钟 / 心情曲线）的历史数据字段：清理本地残留，避免继续参与云同步合并
+if("__pomo" in data || "__trend" in data){
+  delete data.__pomo; delete data.__trend;
+  store.save();
+}
 // 固定习惯（阅读/运动/电影）的“今日打卡”日志，按模块级存储，避免与子项数据混淆
 ["readLog","sportLog","movieLog"].forEach(k=>{ if(data[k]==null) data[k]={}; });
 // 亲密健康：伴侣周期设置（日历法估算，仅供参考）
@@ -1885,7 +1845,6 @@ if(Array.isArray(data.finance)){
 }
 let view = "home";
 let searchQ = "";
-let pomo = { running:false, remain:25*60, total:25*60, linkedKey:"", linkedType:"", linkedId:0, linkedTitle:"" };
 let clockTimer = null;
 let quotes; // 投资行情对象（占位声明，避开 TDZ；真正赋值见 PHASE 2）
 
@@ -1950,7 +1909,7 @@ const sync = {
   },
 
   // 合并两份数据：数组按 id/groupId/code 并集（同键本地优先，避免整库覆盖造成互相删除）；
-  // 普通对象浅合并（本地优先）；标量本地有值优先；设备级临时字段（头像/番茄钟/趋势）始终以本地为准。
+  // 普通对象浅合并（本地优先）；标量本地有值优先；设备级临时字段（头像）始终以本地为准。
   mergeData(local, cloud){
     if(!cloud) return local;
     if(!local) return cloud;
@@ -1961,7 +1920,7 @@ const sync = {
     const out = {...cloud};
     for(const k of Object.keys(local)){
       const lv = local[k], cv = cloud[k];
-      if(k==="__avatar" || k==="__pomo" || k==="__trend"){ out[k] = (lv!==undefined ? lv : cv); continue; }
+      if(k==="__avatar"){ out[k] = (lv!==undefined ? lv : cv); continue; }
       if(k==="__tombstones" || k==="__revived"){ out[k] = mergeStampMaps(cv, lv); continue; }
       if(Array.isArray(lv) && Array.isArray(cv)){
         const m = new Map();
@@ -2288,45 +2247,11 @@ function weekDates(){
 function weekNum(){ const n=new Date(); const s=new Date(n.getFullYear(),0,1);
   return Math.ceil(((n-s)/86400000 + s.getDay()+1)/7); }
 
-/* 秒级心跳：更新时钟；番茄钟运行时倒计时 */
+/* 秒级心跳：更新时钟 */
 function startClock(){ if(clockTimer) return; clockTimer=setInterval(heartbeat,1000); heartbeat(); }
 function heartbeat(){
   const el=$("#clk"); if(el){ const n=new Date(); el.textContent=`${pad2(n.getHours())}:${pad2(n.getMinutes())}:${pad2(n.getSeconds())}`; }
-  if(pomo.running){ pomo.remain--; if(pomo.remain<=0) completePomo(); pomoUpdate(); }
   updateLifeLive();
-}
-function pomoUpdate(){
-  const t=$("#pomo-time"); if(t){ t.textContent=`${pad2(Math.floor(pomo.remain/60))}:${pad2(pomo.remain%60)}`; }
-  const fg=$("#pomo-fg"); if(fg){ const r=38,c=2*Math.PI*r; fg.style.strokeDashoffset=c*(1-pomo.remain/pomo.total); }
-  const st=$("#pomo-status"); if(st) st.textContent=pomo.running?"专注中":"已暂停";
-  const b=$("#pomo-toggle"); if(b) b.textContent=pomo.running?"暂停":"开始";
-}
-function completePomo(){ pomo.running=false; pomo.remain=pomo.total;
-  data.__pomo=data.__pomo||{count:0,min:0}; data.__pomo.count++; data.__pomo.min+=Math.round(pomo.total/60);
-  // 关联项目：自动累计进度/打卡
-  const mins=Math.round(pomo.total/60);
-  if(pomo.linkedKey && pomo.linkedId){
-    const arr=data[pomo.linkedKey]||[];
-    const x=arr.find(i=>i.id===pomo.linkedId);
-    if(x){
-      if(pomo.linkedType==="progress"){
-        // 阅读/锻炼：按分钟累计到 current
-        x.current=Math.max(0,(+x.current||0)+mins);
-        x.note=(x.note||"")+`${x.note?" · ":""}${new Date().getMonth()+1}月${new Date().getDate()}日 番茄专注 ${mins} 分钟`;
-      } else if(pomo.linkedType==="checkin"){
-        // 习惯打卡：标记当日完成
-        x.log=x.log||{}; const t=today(); x.log[t]=true;
-        x.note=(x.note||"")+`${x.note?" · ":""}${new Date().getMonth()+1}月${new Date().getDate()}日 番茄专注 ${mins} 分钟`;
-      }
-      data.__pomo.linkedMin=(data.__pomo.linkedMin||0)+mins;
-    }
-  }
-  store.save();
-  const c=$("#pomo-count"); if(c) c.textContent=data.__pomo.count;
-  const mn=$("#pomo-min"); if(mn) mn.textContent=data.__pomo.min;
-  const lmn=$("#pomo-linked-min"); if(lmn) lmn.textContent=data.__pomo.linkedMin||0;
-  // 若在主页且关联了阅读/锻炼/习惯，需要刷新卡片显示
-  if(view==="home") renderHome();
 }
 
 /* ---------- ring svg ---------- */
@@ -2579,47 +2504,6 @@ function classesTileHTML(){
 // 兼容旧引用
 function todayClassesTileHTML(){ return classesTileHTML(); }
 
-/* 专注番茄钟（暗色炫酷卡 · 实时倒计时 · 可关联项目） */
-function pomoTileHTML(){
-  const p=data.__pomo||{count:0,min:0};
-  const r=38,c=2*Math.PI*r,off=c*(1-pomo.remain/pomo.total);
-
-  // 关联项目下拉选项
-  const habits=isModuleOn("habits")?(data.checkin||[]):[];
-  const optGrp=(label,items,type,key)=>{
-    if(!items.length) return "";
-    return `<optgroup label="${label}">${items.map(x=>`<option value="${key}|${type}|${x.id}" ${pomo.linkedId===x.id&&pomo.linkedKey===key?'selected':''}>${esc(x.title||'未命名')}</option>`).join("")}</optgroup>`;
-  };
-  const opts=optGrp("习惯",habits,"checkin","checkin");
-
-  const linkOff=pomo.linkedKey && !isModuleOn(pomo.linkedKey);
-  const linkedLabel=(pomo.linkedTitle&&!linkOff)?`<span class="plink-cur">${esc(pomo.linkedTitle)}</span>`:`<span class="plink-none">未关联</span>`;
-
-  return `<div class="pomo b4"><div><div class="pen">POMODORO · 25 / 5</div><div class="pzh">专注番茄钟</div></div>
-    <div class="ring-wrap"><svg width="92" height="92" viewBox="0 0 92 92">
-      <circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(244,243,240,.14)" stroke-width="6"/>
-      <circle id="pomo-fg" cx="46" cy="46" r="${r}" fill="none" stroke="#e6b877" stroke-width="6" stroke-linecap="round"
-        stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg>
-      <div class="ptime"><span class="t" id="pomo-time">${pad2(Math.floor(pomo.remain/60))}:${pad2(pomo.remain%60)}</span><span class="s" id="pomo-status">${pomo.running?'专注中':'保持专注'}</span></div></div>
-    <div class="plink"><label class="plink-l">${icon("link",13)} 关联项目</label>
-      <select id="pomo-link" class="plink-sel">
-        <option value="">无关联</option>${opts}
-      </select></div>
-    <div class="pctl"><button class="primary" id="pomo-toggle">${pomo.running?'暂停':'开始'}</button><button id="pomo-reset">重置</button></div>
-    <div class="pstats"><div class="ps"><div class="pv" id="pomo-count">${p.count}</div><div class="pl">今日番茄</div></div>
-      <div class="ps"><div class="pv" id="pomo-min">${p.min}</div><div class="pl">专注分钟</div></div>
-      <div class="ps"><div class="pv" id="pomo-linked-min">${data.__pomo?.linkedMin||0}</div><div class="pl">关联项目分钟</div></div></div></div>`;
-}
-
-/* 心情趋势折线（复用 trend） */
-function trendTileHTML(){
-  const series=CONFIG.trend.series(data); const has=series.length>0;
-  const avg=has?Math.round(series.reduce((a,b)=>a+b,0)/series.length):0;
-  const body=has?trendSVG(series):`<div class="trend-empty">${icon("chart",26)}<span>暂无本周数据 · 在复盘中记录每日状态</span></div>`;
-  return `<div class="tile b8"><div class="tile-h"><span class="tic">${icon("chart",16)}</span><div class="tt"><span class="en">MOOD TREND · 近 7 天</span><span class="zh">${CONFIG.trend.title}</span></div>${has?`<span class="r">均 ${avg}${CONFIG.trend.unit}</span>`:''}</div>
-    ${body}${has?`<div class="trend-x"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>`:''}</div>`;
-}
-
 /* 月度开销：finance 支出按分类占比 */
 function spendTileHTML(){
   const all=data.money||[]; const exp=all.filter(x=>x.type==="expense").reduce((a,x)=>a+ +x.amount,0);
@@ -2771,7 +2655,6 @@ function renderHome(){
   if(isModuleOn("habits")) sections+=sec("习惯","HABITS",habitTileHTML());
   if(isModuleOn("todo")) sections+=sec("今日待办","TODAY'S&nbsp;&nbsp;TASKS",todoTileHTML());
   if(isModuleOn("timetable")) sections+=sec("今日课表","TODAY&nbsp;&nbsp;·&nbsp;&nbsp;CLASSES",todayClassesTileHTML());
-  sections+=`${grp("专注与状态","FOCUS&nbsp;&nbsp;&&nbsp;&nbsp;MOOD")}<div class="bento bento-focus">${pomoTileHTML()}${trendTileHTML()}</div>`;
   if(isModuleOn("portfolio")) sections+=sec("投资行情","PORTFOLIO&nbsp;&nbsp;·&nbsp;&nbsp;MARKET",portfolioTileHTML());
   if(isModuleOn("money")) sections+=sec("记账本","MONEY&nbsp;&nbsp;&&nbsp;&nbsp;GROWTH",spendTileHTML());
   if(isModuleOn("intimate")) sections+=sec("亲密健康","INTIMATE&nbsp;&nbsp;HEALTH",intimateTileHTML());
@@ -2826,24 +2709,6 @@ function wireHome(){
     e.stopPropagation(); const x=(data.checkin||[]).find(i=>i.id==el.dataset.id); if(!x) return;
     const d=el.dataset.day; x.log=x.log||{}; x.log[d]?delete x.log[d]:x.log[d]=true; persist();
   });
-  // 番茄钟控制
-  const tg=$("#pomo-toggle"); if(tg) tg.onclick=()=>{
-    // 开始前读取当前选中的关联项
-    const sel=$("#pomo-link");
-    if(sel && !pomo.running){
-      const v=sel.value;
-      if(v){
-        const [k,t,id]=v.split("|");
-        const arr=data[k]||[]; const x=arr.find(i=>String(i.id)===String(id));
-        pomo.linkedKey=k; pomo.linkedType=t; pomo.linkedId=+id;
-        pomo.linkedTitle=x?(x.title||"未命名"):"";
-      } else {
-        pomo.linkedKey=""; pomo.linkedType=""; pomo.linkedId=0; pomo.linkedTitle="";
-      }
-    }
-    pomo.running=!pomo.running; pomoUpdate();
-  };
-  const rs=$("#pomo-reset"); if(rs) rs.onclick=()=>{ pomo.running=false; pomo.remain=pomo.total; pomoUpdate(); };
   // 课表今日/明日标签页切换
   $("#screen").querySelectorAll("#cls-tabs .opt").forEach(o=>o.onclick=()=>{
     const tabs=$("#cls-tabs"); tabs.querySelectorAll(".opt").forEach(x=>x.classList.remove("on")); o.classList.add("on");
@@ -3265,7 +3130,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v29</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v30</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3280,7 +3145,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="29"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="30"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
