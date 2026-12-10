@@ -411,6 +411,11 @@
   .spacer { flex:1; }
   input, textarea, select { font-family:var(--font); font-size:14px; border:1px solid var(--border-input); border-radius:10px;
     padding:9px 12px; background:var(--surface-card); color:var(--text); outline:none; transition: border-color .15s, box-shadow .15s; width:100%; }
+  /* 弹窗内表单控件：字号对齐全局正文阶梯（--fs-body: 14px），内边距收紧一档，
+     使输入框高度与页面其他控件一致（手机端另有 ≥16px 规则，见下方媒体查询）。 */
+  .modal input, .modal textarea, .modal select,
+  .modal-card input, .modal-card textarea, .modal-card select {
+    font-size:14px; padding:8px 10px; border-radius:9px; }
   input:focus, textarea:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-muted); }
   input[type="checkbox"], input[type="radio"] { width:auto; accent-color:var(--accent); }
   textarea { resize:vertical; min-height:80px; }
@@ -977,8 +982,9 @@
     .modal .field { margin-bottom: 10px; }
     .modal .field label { font-size: 12px; margin-bottom: 4px; }
     /* 输入字号必须 ≥16px：iOS Safari 聚焦小于 16px 的输入框会自动放大页面，
-       导致弹窗被放大、底部「保存」被顶出屏幕 */
-    .modal input, .modal textarea, .modal select { padding: 9px 10px; font-size: 16px; border-radius: 9px; }
+       导致弹窗被放大、底部「保存」被顶出屏幕。
+       因此手机端不能降字号，改为收紧内边距（7px 10px），让控件更紧凑、不过分占高。 */
+    .modal input, .modal textarea, .modal select { padding: 7px 10px; font-size: 16px; border-radius: 9px; }
     .modal textarea { min-height: 64px; }
     /* 同一规则覆盖 showModal 体系与弹窗外的可输入控件 */
     .modal-body input, .modal-body textarea, .modal-body select,
@@ -1035,22 +1041,22 @@
   .mv-stars i { color:var(--text-tertiary); display:inline-flex; }
   .mv-stars i.on { color:#f5b301; }
 
-  /* 习惯月历：一行两张嵌套卡，每格独立 7 列日历（与复盘卡片体系一致） */
-  .habit-cal-card .hc-wrap { display:grid; grid-template-columns:repeat(2,260px); gap:12px; margin-top:8px; }
-  .habit-cal-card .hc-item { margin-bottom:0; min-width:0; background:var(--surface-nested); border:1px solid var(--border); border-radius:var(--radius-control); padding:11px 12px; }
-  .habit-cal-card .hc-top { display:flex; align-items:center; gap:6px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); }
-  .habit-cal-card .hc-name { font-size:12.5px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .habit-cal-card .hc-stat { margin-left:auto; font-size:11px; color:var(--text-secondary); flex:0 0 auto; }
-  .habit-cal-card .hc-dow { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:4px; }
-  .habit-cal-card .hc-dow span { text-align:center; font-size:10px; line-height:1; color:var(--text-tertiary); }
-  .habit-cal-card .hc-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
-  .habit-cal-card .hc-cell { height:20px; border-radius:4px; background:var(--surface-card); border:1px solid var(--border); }
+  /* 习惯月历：每个习惯一张紧凑小卡，网格自适应列宽（桌面一行多张，不再只放两张 260px 大卡） */
+  .habit-cal-card .hc-wrap { display:grid; grid-template-columns:repeat(auto-fill, minmax(156px, 1fr)); gap:10px; margin-top:8px; }
+  .habit-cal-card .hc-item { margin-bottom:0; min-width:0; background:var(--surface-nested); border:1px solid var(--border); border-radius:var(--radius-control); padding:9px 10px; }
+  .habit-cal-card .hc-top { display:flex; align-items:center; gap:6px; margin-bottom:7px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+  .habit-cal-card .hc-name { font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .habit-cal-card .hc-stat { margin-left:auto; font-size:10.5px; color:var(--text-secondary); flex:0 0 auto; }
+  .habit-cal-card .hc-dow { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-bottom:3px; }
+  .habit-cal-card .hc-dow span { text-align:center; font-size:9.5px; line-height:1; color:var(--text-tertiary); }
+  .habit-cal-card .hc-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .habit-cal-card .hc-cell { height:16px; border-radius:3px; background:var(--surface-card); border:1px solid var(--border); }
   .habit-cal-card .hc-cell.on { background:var(--accent); border-color:var(--accent); }
   .habit-cal-card .hc-cell.blank { background:transparent; border-color:transparent; }
   .habit-cal-card .hc-legend { margin-top:10px; font-size:11.5px; color:var(--text-tertiary); display:flex; align-items:center; gap:6px; }
   .habit-cal-card .hc-dot { width:10px; height:10px; border-radius:3px; background:var(--border); display:inline-block; }
   .habit-cal-card .hc-dot.on { background:var(--accent); }
-  @media(max-width:600px){ .habit-cal-card .hc-wrap { grid-template-columns:1fr; } }
+  @media(max-width:600px){ .habit-cal-card .hc-wrap { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; } }
 
   /* ============================================================
      移动端细节优化（第二轮）
@@ -1294,21 +1300,22 @@
   .ucal-y-cell.heat-3 { background:color-mix(in srgb, var(--accent) 52%, var(--surface-nested)); }
   .ucal-y-cell.heat-4 { background:color-mix(in srgb, var(--accent) 72%, var(--surface-nested)); }
   .ucal-timeline { margin-top:4px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-card); }
-  .ucal-tl-head, .ucal-tl-allday, .ucal-tl-row { display:grid; grid-template-columns:44px repeat(14,minmax(58px,1fr)); }
+  /* 单日时间轴：仅渲染当天，列 = [时间刻度 | 当天事件列] */
+  .ucal-tl-head, .ucal-tl-allday, .ucal-tl-row { display:grid; grid-template-columns:52px minmax(0,1fr); }
   .ucal-tl-head { position:sticky; top:0; z-index:3; background:var(--surface-nested); border-bottom:1px solid var(--border); }
-  .ucal-tl-day { grid-column:span 2; text-align:center; padding:7px 2px; font-size:11px; border-left:1px solid var(--border); }
-  .ucal-tl-day.today { color:var(--accent); font-weight:700; }
+  .ucal-tl-day { text-align:left; padding:7px 10px; font-size:12px; font-weight:700; color:var(--text-secondary); border-left:1px solid var(--border); }
+  .ucal-tl-day.today { color:var(--accent); }
   .ucal-tl-allday { position:sticky; top:33px; z-index:2; background:var(--surface-card); border-bottom:1px solid var(--border); min-height:32px; }
   .ucal-tl-allday-l { font-size:10px; color:var(--text-tertiary); padding:7px 2px; text-align:center; }
-  .ucal-tl-allday-c { grid-column:span 2; border-left:1px solid var(--border); padding:2px; min-width:0; }
+  .ucal-tl-allday-c { border-left:1px solid var(--border); padding:2px; min-width:0; }
   .ucal-tl-allitem { font-size:9.5px; line-height:1.2; background:var(--surface-nested); border-radius:4px; padding:2px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
   .ucal-tl-body { position:relative; max-height:620px; overflow:auto; }
   .ucal-tl-row { height:64px; border-bottom:1px solid var(--border); }
-  .ucal-tl-label { font-size:10px; color:var(--text-tertiary); padding:3px 2px; text-align:right; }
-  .ucal-tl-cell { border-left:1px solid var(--border); padding:1px; cursor:pointer; min-width:0; }
-  .ucal-tl-cell:hover { background:var(--accent-muted); }
-  .ucal-tl-cell.half { border-left-color:transparent; }
-  .ucal-tl-event { font-size:9.5px; line-height:1.2; background:var(--accent-muted); color:var(--accent); border-radius:4px; padding:2px 3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .ucal-tl-label { font-size:10px; color:var(--text-tertiary); padding:3px 4px; text-align:right; }
+  .ucal-tl-cell { border-left:1px solid var(--border); min-width:0; display:flex; flex-direction:column; }
+  .ucal-tl-slot { flex:1; min-height:0; padding:1px 2px; cursor:pointer; overflow:hidden; }
+  .ucal-tl-slot:hover { background:var(--accent-muted); }
+  .ucal-tl-event { font-size:10px; line-height:1.25; background:var(--accent-muted); color:var(--accent); border-radius:4px; padding:2px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
   .ucal-tl-event.done { background:var(--surface-nested); color:var(--text-tertiary); text-decoration:line-through; }
   .ucal-tl-now { position:absolute; left:0; right:0; height:0; border-top:1px solid var(--danger); z-index:4; pointer-events:none; }
   .ucal-tl-now span { position:absolute; left:2px; top:-7px; background:var(--danger); color:var(--on-accent); font-size:9px; padding:0 3px; border-radius:3px; }
@@ -1335,8 +1342,6 @@
     .ucal-cell { min-height:74px; padding:4px; }
     .ucal-grid.week .ucal-cell { min-height:150px; }
     .ucal-minis { display:none; }
-    .ucal-timeline { overflow-x:auto; }
-    .ucal-tl-head, .ucal-tl-allday, .ucal-tl-row { min-width:640px; }
     .ucal-year { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   }
 
@@ -3261,7 +3266,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v27</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v28</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3276,7 +3281,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="27"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="28"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -3569,7 +3574,7 @@ function calTimetableForDate(dt){
 function calEventsForDate(dt){
   const out=[];
   if(calSourceOn("todo")) (data.todo||[]).forEach(x=>{
-    if((x.date||isoToday())===dt) out.push({ src:"todo", id:x.id, title:x.title||"未命名任务", time:x.time||"", done:!!x.done, color:"var(--accent)", icon:"list", heat:!!x.done });
+    if(x.date && x.date===dt) out.push({ src:"todo", id:x.id, title:x.title||"未命名任务", time:x.time||"", done:!!x.done, color:"var(--accent)", icon:"list", heat:!!x.done });
   });
   if(calSourceOn("checkin")) (data.checkin||[]).forEach(x=>{
     if(x.log && x.log[dt]) out.push({ src:"checkin", id:x.id, title:`${x.title||"习惯"} · 已打卡`, time:"", done:true, color:"var(--module-1)", icon:"leaf", heat:true });
@@ -3594,7 +3599,8 @@ function calHeatLevel(evs){
 }
 function ucalHeader(){
   const v=data.__calView, a=data.__calAnchor, p=calParts(a);
-  const title = v==="timeline" ? `${p.y}年${p.m}月 · 时间轴` : `${p.y}年${p.m}月 · 周视图`;
+  const wd="日一二三四五六"[new Date(a+"T00:00:00").getDay()];
+  const title = v==="timeline" ? `${p.y}年${p.m}月${p.d}日 周${wd} · 时间轴` : `${p.y}年${p.m}月 · 周视图`;
   const opts=[["week","周视图"],["timeline","时间轴"]]
     .map(([k,l])=>`<span class="ucal-v ${v===k?'on':''}" data-v="${k}">${l}</span>`).join("");
   const chips=Object.keys(CAL_SOURCES).map(k=>{ const s=CAL_SOURCES[k], on=calSourceOn(k);
@@ -3635,22 +3641,20 @@ function ucalYearHTML(anchor){
   return `<div class="ucal-year">${months.join("")}</div>`;
 }
 function ucalTimelineHTML(anchor){
-  const days=weekKeys(anchor), today=isoToday();
-  const head=`<div></div>`+days.map((dt,i)=>`<div class="ucal-tl-day ${dt===today?'today':''}">${"一二三四五六日"[i]} ${+dt.slice(8)}</div>`).join("");
-  const all=`<div class="ucal-tl-allday-l">全天</div>`+days.map(dt=>{
-    const evs=calEventsForDate(dt).filter(e=>!e.time);
-    return `<div class="ucal-tl-allday-c">${evs.slice(0,2).map(e=>`<div class="ucal-tl-allitem" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-allitem">+${evs.length-2}</div>`:''}</div>`;
-  }).join("");
+  const dt=anchor, today=isoToday();
+  const wd="日一二三四五六"[new Date(dt+"T00:00:00").getDay()];
+  const evsAll=calEventsForDate(dt);
+  const head=`<div></div><div class="ucal-tl-day ${dt===today?'today':''}">周${wd} · ${+dt.slice(5,7)}月${+dt.slice(8)}日</div>`;
+  const alldayEvs=evsAll.filter(e=>!e.time);
+  const all=`<div class="ucal-tl-allday-l">全天</div><div class="ucal-tl-allday-c">${alldayEvs.slice(0,3).map(e=>`<div class="ucal-tl-allitem" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${alldayEvs.length>3?`<div class="ucal-tl-allitem">+${alldayEvs.length-3}</div>`:''}</div>`;
+  const slot=(time)=>{
+    const evs=evsAll.filter(e=>e.time && calBucket(e.time)===time);
+    return `<div class="ucal-tl-slot" data-date="${dt}" data-time="${time}">${evs.slice(0,2).map(e=>`<div class="ucal-tl-event ${e.done?'done':''}" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-event">+${evs.length-2}</div>`:''}</div>`;
+  };
   const rows=[];
   for(let h=0;h<24;h++){
-    ["00","30"].forEach(half=>{
-      const time=`${String(h).padStart(2,"0")}:${half}`;
-      const cells=days.map(dt=>{
-        const evs=calEventsForDate(dt).filter(e=>e.time && calBucket(e.time)===time);
-        return `<div class="ucal-tl-cell ${half==='30'?'half':''}" data-date="${dt}" data-time="${time}">${evs.slice(0,2).map(e=>`<div class="ucal-tl-event ${e.done?'done':''}" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-event">+${evs.length-2}</div>`:''}</div>`;
-      }).join("");
-      rows.push(`<div class="ucal-tl-row">${half==='00'?`<div class="ucal-tl-label">${String(h).padStart(2,"0")}:00</div>`:`<div></div>`}${cells}</div>`);
-    });
+    const hh=String(h).padStart(2,"0");
+    rows.push(`<div class="ucal-tl-row"><div class="ucal-tl-label">${hh}:00</div><div class="ucal-tl-cell">${slot(hh+":00")}${slot(hh+":30")}</div></div>`);
   }
   const n=new Date(), top=(n.getHours()+n.getMinutes()/60)*64;
   const nowLine=`<div class="ucal-tl-now" style="top:${top}px"><span>${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}</span></div>`;
@@ -3681,20 +3685,28 @@ function openCalendarEvent(src,id){
 }
 function wireUnifiedCalendar(){
   const root=$("#ucal"); if(!root) return;
-  root.querySelectorAll(".ucal-v").forEach(el=>el.onclick=()=>{ data.__calView=el.dataset.v; persist(); });
+  const isTL=data.__calView==="timeline";
+  root.querySelectorAll(".ucal-v").forEach(el=>el.onclick=()=>{
+    const v=el.dataset.v;
+    if(v==="timeline") data.__calAnchor=data.__calSelected||data.__calAnchor;  // 时间轴从选中日进入
+    else data.__calSelected=data.__calAnchor||data.__calSelected;
+    data.__calView=v; persist();
+  });
   root.querySelectorAll(".ucal-src-chip").forEach(el=>el.onclick=()=>{ data.__calSources=data.__calSources||{}; const k=el.dataset.src; data.__calSources[k]=!calSourceOn(k); persist(); });
   const prev=root.querySelector(".ucal-prev"), next=root.querySelector(".ucal-next"), todayBtn=root.querySelector(".ucal-today");
-  if(prev) prev.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,-7); data.__calSelected=data.__calAnchor; persist(); };
-  if(next) next.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,7); data.__calSelected=data.__calAnchor; persist(); };
+  // 时间轴只显示当天 → 翻页按 1 天；周视图按 7 天
+  const step = data.__calView==="timeline" ? 1 : 7;
+  if(prev) prev.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,-step); data.__calSelected=data.__calAnchor; persist(); };
+  if(next) next.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,step); data.__calSelected=data.__calAnchor; persist(); };
   if(todayBtn) todayBtn.onclick=()=>{ data.__calAnchor=isoToday(); data.__calSelected=isoToday(); persist(); };
   root.querySelectorAll("[data-date]").forEach(el=>el.onclick=(e)=>{
-    if(el.classList.contains("ucal-tl-cell")) return;
+    if(el.classList.contains("ucal-tl-slot")) return;
     if(e.target.closest("[data-src]")) return;
     data.__calSelected=el.dataset.date;
     persist();
   });
   root.querySelectorAll("[data-src][data-id]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); openCalendarEvent(el.dataset.src,el.dataset.id); });
-  root.querySelectorAll(".ucal-tl-cell").forEach(el=>el.onclick=()=>{ if(el.querySelector("[data-src]")) return; openEditor("todo",null,{date:el.dataset.date,time:el.dataset.time}); });
+  root.querySelectorAll(".ucal-tl-slot").forEach(el=>el.onclick=(e)=>{ if(e.target.closest("[data-src]")) return; openEditor("todo",null,{date:el.dataset.date,time:el.dataset.time}); });
   const add=root.querySelector("#ucal-add"); if(add) add.onclick=()=>openEditor("todo",null,{date:data.__calSelected});
   if(data.__calView==="timeline"){ const body=root.querySelector(".ucal-tl-body"); if(body) body.scrollTop=Math.max(0,(new Date().getHours()-1.5)*64); }
 }
@@ -3933,12 +3945,14 @@ function monthStats(m, all, ym){
     const pct=list.length?Math.round(done/list.length*100):0;
     const lastPct=li.length?Math.round(li.filter(x=>x.done).length/li.length*100):0;
     const overdue=ym===curYM()?list.filter(x=>!x.done&&x.date&&x.date<today()).length:0;
+    const noDate=all.filter(x=>!x.date).length;
     return card(`${icon("list",15)} ${mn} 月待办执行`,
       row("月内计划",`${list.length} 项`)+
       row("已完成",`${done} 项`)+
       row("完成率",`${pct}% ${delta(pct,lastPct,"%")}`)+
       row("未完成",`${list.length-done} 项${ym===curYM()&&overdue?`（逾期 ${overdue} 项）`:""}`)+
-      `<div class="rv-im-rows" style="margin-top:8px;color:var(--text-tertiary)">按计划日期归属月份，完成状态取当前值</div>`);
+      row("不限期",`${noDate} 项`)+
+      `<div class="rv-im-rows" style="margin-top:8px;color:var(--text-tertiary)">按计划日期归属月份；未设日期的待办不限期，不计入任何月份</div>`);
   }
 
   if(m.type==="note"){
@@ -3999,7 +4013,7 @@ function recHTML(m,x){
     const st=x.subtasks||[]; const sd=st.filter(s=>s.done).length;
     return `<div class="rec ${layoutCls}">${acts}<div class="top" style="padding-right:44px"><div class="chk js-chk ${x.done?'on':''}" data-id="${x.id}">${chkMark}</div>
       <div class="body" data-edit="${x.id}"><span class="rname ${x.done?'done':''}">${esc(x.title)}</span>
-      ${x.date?`<span class="rdate ${overdue?'overdue':''}">${x.date}${overdue?' · 逾期':''}</span>`:''}
+      ${x.date?`<span class="rdate ${overdue?'overdue':''}">${x.date}${overdue?' · 逾期':''}</span>`:(x.done?'':`<span class="rdate" style="margin-left:0;color:var(--text-tertiary)">不限期</span>`)}
       ${st.length?`<span class="rdate" style="margin-left:0;color:var(--text-tertiary)">子任务 ${sd}/${st.length}</span>`:''}
       ${x.note?`<span class="rdate" style="margin-left:0;color:var(--text-tertiary)">${esc(x.note).slice(0,40)}</span>`:''}${customBlock}</div></div></div>`; }
   if(m.type==="checkin"){ const on=!!(x.log&&x.log[today()]); const st=streak(x.log); const lst=longestStreak(x.log);
@@ -4143,8 +4157,9 @@ function openEditor(key,item,prefill){
   let fields="";
   if(m.type==="todo"){
     fields=`<div class="field"><label>任务</label><input id="f-title" value="${attr(d.title)}" placeholder="要做什么？"/></div>
-      <div class="frow"><div class="field"><label>日期</label><input id="f-date" type="date" value="${d.date||isoToday()}"/></div>
+      <div class="frow"><div class="field"><label>日期（可选）</label><input id="f-date" type="date" value="${attr(d.date||'')}" placeholder="留空则不限期"/></div>
       <div class="field"><label>时刻（可选）</label><input id="f-time" type="time" value="${attr(d.time||'')}"/></div></div>
+      <p class="sub" style="margin:0">不设日期的待办不会过期，也不占用任何一天；设置日期后到期未完成会标记「逾期」。</p>
       <div class="field"><label>备注</label><textarea id="f-note" placeholder="补充说明">${esc(d.note||'')}</textarea></div>
       <div class="field"><label>子任务（勾选完成）</label>
         <div id="subtask-box" class="subtask-box"></div>
@@ -4509,7 +4524,7 @@ function openEditor(key,item,prefill){
     const seg=id=>{ const el=overlay.querySelector(id+" .on"); return el?el.dataset.v:undefined; };
     d.title=(val("#f-title")||"").trim()||"未命名";
     d.layout='default';   // 已取消卡片样式选项，统一标准布局
-    if(m.type==="todo"){ d.note=(val("#f-note")||"").trim(); d.date=val("#f-date")||isoToday(); d.time=(val("#f-time")||"").trim(); d.subtasks=_subtasks; }
+    if(m.type==="todo"){ d.note=(val("#f-note")||"").trim(); d.date=(val("#f-date")||"").trim(); d.time=(val("#f-time")||"").trim(); d.subtasks=_subtasks; }
     else if(m.type==="progress"){
       d.current=Math.max(0,+val("#f-cur")||0);
       d.target=Math.max(1,+val("#f-tgt")||1);
@@ -4647,7 +4662,7 @@ function openEditor(key,item,prefill){
 }
 
 function newItem(m){ const base={id:Date.now()}; let item;
-  if(m.type==="todo") item={...base,title:"",done:false,note:"",date:isoToday(),time:"",subtasks:[]};
+  if(m.type==="todo") item={...base,title:"",done:false,note:"",date:"",time:"",subtasks:[]};
   else if(m.type==="checkin") item={...base,title:"",log:{},monthGoal:0};
   else if(m.type==="progress") item={...base,title:"",current:0,target:(m.unit==="页"?100:20),unit:m.unit||"",note:"",reflection:"",quotes:[],tags:[],monthGoal:0};
   else if(m.type==="finance") item={...base,title:"",type:"expense",amount:"",category:(m.categories&&m.categories[0])||"其他",date:isoToday()};
@@ -6161,7 +6176,7 @@ const PORTFOLIO_CSS = `
 .modal-body{padding:16px 20px}
 .modal-body .field{margin-bottom:10px}
 .modal-body .field label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:4px;font-weight:600}
-.modal-body input,.modal-body select,.modal-body textarea{width:100%;padding:9px 12px;border-radius:10px;background:var(--surface-nested);border:1px solid var(--border-input);color:var(--text);font-size:13px;outline:none}
+.modal-body input,.modal-body select,.modal-body textarea{width:100%;padding:8px 10px;border-radius:9px;background:var(--surface-nested);border:1px solid var(--border-input);color:var(--text);font-size:14px;outline:none}
 .modal-body input:focus,.modal-body select:focus,.modal-body textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-muted)}
 .modal-body .field-row{display:flex;gap:10px}
 .modal-body .field-row .field{flex:1}
