@@ -1313,8 +1313,7 @@
   .ucal-tl-row { height:64px; border-bottom:1px solid var(--border); }
   .ucal-tl-label { font-size:10px; color:var(--text-tertiary); padding:3px 4px; text-align:right; }
   .ucal-tl-cell { border-left:1px solid var(--border); min-width:0; display:flex; flex-direction:column; }
-  .ucal-tl-slot { flex:1; min-height:0; padding:1px 2px; cursor:pointer; overflow:hidden; }
-  .ucal-tl-slot:hover { background:var(--accent-muted); }
+  .ucal-tl-slot { flex:1; min-height:0; padding:1px 2px; overflow:hidden; }
   .ucal-tl-event { font-size:10px; line-height:1.25; background:var(--accent-muted); color:var(--accent); border-radius:4px; padding:2px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
   .ucal-tl-event.done { background:var(--surface-nested); color:var(--text-tertiary); text-decoration:line-through; }
   .ucal-tl-now { position:absolute; left:0; right:0; height:0; border-top:1px solid var(--danger); z-index:4; pointer-events:none; }
@@ -1391,7 +1390,7 @@
   }
 
   /* 按钮：每页只有一个实心主按钮，其余退为轻量描边 */
-  .toolbar .btn:not(#btn-new):not(#ucal-add-top):not(.primary),
+  .toolbar .btn:not(#btn-new):not(.primary),
   .modal-f .btn:not(:last-child), .modal-foot .btn:not(:last-child),
   .btn.sm, .btn.xs {
     background:var(--surface-card) !important;
@@ -1399,10 +1398,10 @@
     border:1px solid var(--border) !important;
     box-shadow:none !important;
   }
-  .toolbar .btn:not(#btn-new):not(#ucal-add-top):not(.primary):hover,
+  .toolbar .btn:not(#btn-new):not(.primary):hover,
   .modal-f .btn:not(:last-child):hover, .modal-foot .btn:not(:last-child):hover,
   .btn.sm:hover, .btn.xs:hover { background:var(--surface-nested) !important; color:var(--text) !important; }
-  #btn-new, #ucal-add-top, .modal-f .btn:last-child, .modal-foot .btn:last-child {
+  #btn-new, .modal-f .btn:last-child, .modal-foot .btn:last-child {
     background:var(--state-action) !important;
     color:var(--on-accent) !important;
     border-color:transparent !important;
@@ -3266,7 +3265,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v28</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v29</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3281,7 +3280,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="28"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="29"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -3459,10 +3458,12 @@ function renderModule(key){
   // 周期预测是「当前状态」，归到亲密健康模块页，不进入月度复盘
   if(m.type==="intimate"){ mainContent = cycleCardHTML() + mainContent; }
 
+  // 日历视图为纯展示视图：不提供新建待办入口（创建请用「清单」视图或模块页的「新建」）
+  const isCalList = (m.type==="todo" && todoView==="calendar");
   $("#screen").innerHTML=`${pageHeadHTML(key,m,m.desc)}
     <div class="toolbar">
       ${viewSwitcher}
-      <div class="spacer"></div>${(data.__trash||[]).some(e=>e.key===key)?`<button class="btn ghost" id="btn-trash">${icon("trash",14,2.2)}回收站 <span class="badge count">${(data.__trash||[]).filter(e=>e.key===key).length}</span></button>`:''}${(m.type==="intimate")?`<button class="btn ghost" id="btn-cycle">${icon("heart",14,2.2)}周期</button>`:''}<button class="btn" id="btn-new">${icon("plus",16,2.2)}新建</button></div>
+      <div class="spacer"></div>${(data.__trash||[]).some(e=>e.key===key)?`<button class="btn ghost" id="btn-trash">${icon("trash",14,2.2)}回收站 <span class="badge count">${(data.__trash||[]).filter(e=>e.key===key).length}</span></button>`:''}${(m.type==="intimate")?`<button class="btn ghost" id="btn-cycle">${icon("heart",14,2.2)}周期</button>`:''}${isCalList?'':`<button class="btn" id="btn-new">${icon("plus",16,2.2)}新建</button>`}</div>
     ${head}
     ${FIXED_HABITS.includes(key)?habitBarHTML(key):''}
     <div class="mod-layout">
@@ -3501,7 +3502,7 @@ function renderModule(key){
     }
     const cb=$("#btn-cycle"); if(cb) cb.onclick=()=>openCycleSettings();
   }
-  $("#btn-new").onclick=()=>openEditor(key,null);
+  const bn=$("#btn-new"); if(bn) bn.onclick=()=>openEditor(key,null);
   const tb=$("#btn-trash"); if(tb) tb.onclick=()=>openTrash(key);
   $("#screen").querySelectorAll(".js-habit-chk").forEach(el=>el.onclick=()=>{ toggleHabitToday(el.dataset.key); store.save(); render(); });
   const mvGoalEl=$("#mv-goal"); if(mvGoalEl) mvGoalEl.onchange=()=>{ data.__movieGoal=Math.max(0,+mvGoalEl.value||0); store.save(); render(); };
@@ -3649,7 +3650,7 @@ function ucalTimelineHTML(anchor){
   const all=`<div class="ucal-tl-allday-l">全天</div><div class="ucal-tl-allday-c">${alldayEvs.slice(0,3).map(e=>`<div class="ucal-tl-allitem" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${alldayEvs.length>3?`<div class="ucal-tl-allitem">+${alldayEvs.length-3}</div>`:''}</div>`;
   const slot=(time)=>{
     const evs=evsAll.filter(e=>e.time && calBucket(e.time)===time);
-    return `<div class="ucal-tl-slot" data-date="${dt}" data-time="${time}">${evs.slice(0,2).map(e=>`<div class="ucal-tl-event ${e.done?'done':''}" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-event">+${evs.length-2}</div>`:''}</div>`;
+    return `<div class="ucal-tl-slot">${evs.slice(0,2).map(e=>`<div class="ucal-tl-event ${e.done?'done':''}" data-src="${e.src}" data-id="${e.id}" title="${attr(e.title)}">${esc(e.title)}</div>`).join("")}${evs.length>2?`<div class="ucal-tl-event">+${evs.length-2}</div>`:''}</div>`;
   };
   const rows=[];
   for(let h=0;h<24;h++){
@@ -3670,13 +3671,15 @@ function ucalDayPanelHTML(dt){
       <span class="ucal-ev-title ${e.done?'ucal-done':''}">${esc(e.title)}${e.place?` · ${esc(e.place)}`:''}</span>
       <span class="ucal-ev-src">${s.label}</span></div>`;
   }).join(""):`<div class="ucal-empty">这一天还没有记录</div>`;
-  return `<div class="ucal-daypanel"><div class="ucal-daypanel-h"><b>${dt} 周${wd}</b><span class="ucal-more">共 ${evs.length} 项</span><span class="spacer"></span><button class="btn sm" id="ucal-add">${icon("plus",13,2.2)} 添加到这天</button></div><div class="ucal-events">${rows}</div></div>`;
+  return `<div class="ucal-daypanel"><div class="ucal-daypanel-h"><b>${dt} 周${wd}</b><span class="spacer"></span><span class="ucal-more">共 ${evs.length} 项</span></div><div class="ucal-events">${rows}</div></div>`;
 }
 function renderUnifiedCalendar(){
   calStateInit();
   const v=data.__calView, a=data.__calAnchor;
   const body = v==="timeline" ? ucalTimelineHTML(a) : ucalMonthHTML(a, true);
-  return `<div class="ucal-wrap" id="ucal">${ucalHeader()}${body}${ucalDayPanelHTML(data.__calSelected)}</div>`;
+  // 时间轴只展示当天 → 日面板跟随锚点，避免与时间轴显示的日期不一致
+  const panelDate = v==="timeline" ? a : data.__calSelected;
+  return `<div class="ucal-wrap" id="ucal">${ucalHeader()}${body}${ucalDayPanelHTML(panelDate)}</div>`;
 }
 function openCalendarEvent(src,id){
   const arr=data[src]||[], item=arr.find(x=>String(x.id)===String(id));
@@ -3685,7 +3688,6 @@ function openCalendarEvent(src,id){
 }
 function wireUnifiedCalendar(){
   const root=$("#ucal"); if(!root) return;
-  const isTL=data.__calView==="timeline";
   root.querySelectorAll(".ucal-v").forEach(el=>el.onclick=()=>{
     const v=el.dataset.v;
     if(v==="timeline") data.__calAnchor=data.__calSelected||data.__calAnchor;  // 时间轴从选中日进入
@@ -3700,23 +3702,19 @@ function wireUnifiedCalendar(){
   if(next) next.onclick=()=>{ data.__calAnchor=calAddDays(data.__calAnchor,step); data.__calSelected=data.__calAnchor; persist(); };
   if(todayBtn) todayBtn.onclick=()=>{ data.__calAnchor=isoToday(); data.__calSelected=isoToday(); persist(); };
   root.querySelectorAll("[data-date]").forEach(el=>el.onclick=(e)=>{
-    if(el.classList.contains("ucal-tl-slot")) return;
     if(e.target.closest("[data-src]")) return;
     data.__calSelected=el.dataset.date;
     persist();
   });
   root.querySelectorAll("[data-src][data-id]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); openCalendarEvent(el.dataset.src,el.dataset.id); });
-  root.querySelectorAll(".ucal-tl-slot").forEach(el=>el.onclick=(e)=>{ if(e.target.closest("[data-src]")) return; openEditor("todo",null,{date:el.dataset.date,time:el.dataset.time}); });
-  const add=root.querySelector("#ucal-add"); if(add) add.onclick=()=>openEditor("todo",null,{date:data.__calSelected});
   if(data.__calView==="timeline"){ const body=root.querySelector(".ucal-tl-body"); if(body) body.scrollTop=Math.max(0,(new Date().getHours()-1.5)*64); }
 }
 function renderCalendarView(){
   calStateInit();
+  // 统一日历为纯展示视图：不提供「新建待办」入口，创建请到「今日待办」模块
   $("#screen").innerHTML=`${pageHeadHTML("calendar",{name:"统一日历",icon:"calendar",color:"var(--accent)",tint:"var(--accent-muted)"},"待办 · 习惯 · 收支 · 日记 · 课表 · 健康，一页看过")}
-    <div class="toolbar"><div class="spacer"></div><button class="btn" id="ucal-add-top">${icon("plus",16,2.2)}新建待办</button></div>
     <div class="mod-main">${renderUnifiedCalendar()}</div>`;
   wireUnifiedCalendar();
-  const add=$("#ucal-add-top"); if(add) add.onclick=()=>openEditor("todo",null,{date:data.__calSelected});
 }
 
 /* ---------- ICS 日历订阅 ---------- */
