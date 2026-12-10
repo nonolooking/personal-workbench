@@ -950,7 +950,7 @@
     /* 同一规则覆盖 showModal 体系与弹窗外的可输入控件 */
     .modal-body input, .modal-body textarea, .modal-body select,
     .modal-card input, .modal-card textarea, .modal-card select,
-    .login-card .field input, .cal-sub-box input, .fo-opening input { font-size: 16px !important; }
+    .login-card .field input, .cal-sub-box input, .fo-opening input, .set-input, .set-textarea { font-size: 16px !important; }
     .modal .seg { gap: 6px; }
     .modal .seg .opt { padding: 8px 6px; font-size: 12.5px; min-width: 0; border-radius: 9px; }
     .modal .modal-actions { margin: 14px -14px 0; padding: 12px 14px; }
@@ -1794,6 +1794,63 @@ function isModuleOn(key){
   const top=m.parent||m.key;
   return !(data.__moduleOff||{})[top];
 }
+
+/* ---- 方案 2：导航 / 首页卡片 / 低频配置 的共享助手 ---- */
+const NAV_PINNABLE=["habits","money","notes","portfolio","intimate"];
+const HOME_CARD_KEYS=["habits","todo","timetable","portfolio","money","intimate"];
+const NAV_SHORT={home:"首页",todo:"待办",habits:"习惯",money:"记账",notes:"笔记",timetable:"课表",portfolio:"投资",calendar:"日历",insight:"复盘",intimate:"健康",settings:"设置"};
+function moduleDataKey(k){
+  if(k==="habits") return "checkin";
+  if(k==="notes") return "note";
+  if(k==="portfolio") return "portfolio";
+  return k;
+}
+function moduleHasData(k){ const a=data[moduleDataKey(k)]; return Array.isArray(a) && a.length>0; }
+function pinnedModules(){
+  const raw=Array.isArray(data.__navPinned)?data.__navPinned:[];
+  return raw.filter(k=>NAV_PINNABLE.includes(k) && isModuleOn(k)).slice(0,4);
+}
+function homeCardKeys(){
+  if(!Array.isArray(data.__homeCards)) return HOME_CARD_KEYS.slice();
+  return data.__homeCards.filter(k=>HOME_CARD_KEYS.includes(k));
+}
+function moreNavItems(){
+  const pinned=new Set(pinnedModules());
+  const arr=CONFIG.modules
+    .filter(m=>!m.parent && m.key!=="todo" && isModuleOn(m.key) && !pinned.has(m.key))
+    .map(m=>({key:m.key,name:m.name,icon:m.icon}));
+  arr.push({key:"insight",name:"复盘",icon:"chart"});
+  if(data.__hideEmptyNav) return arr.filter(m=>m.key==="insight"||moduleHasData(m.key));
+  return arr;
+}
+function ttRows(){
+  return TT_ROWS.map(r=>{
+    if(r.type==="period" && data.__ttTimes && data.__ttTimes[r.period]){
+      return {...r,time:String(data.__ttTimes[r.period])};
+    }
+    return r;
+  });
+}
+function ttPeriodTime(p){
+  const row=ttRows().find(r=>r.type==="period" && r.period===+p);
+  return row ? row.time : "";
+}
+function currentWeekType(){
+  const anchor=String(data.__weekAnchor||"").trim();
+  if(anchor){
+    const monday=s=>{ const d=new Date(s+"T00:00:00"); if(isNaN(d)) return null; d.setDate(d.getDate()-((d.getDay()+6)%7)); d.setHours(0,0,0,0); return d; };
+    const a=monday(anchor), t=monday(today());
+    if(a && t){ const diff=Math.round((t-a)/86400000/7); return (((diff%2)+2)%2===0)?"odd":"even"; }
+  }
+  const d0=new Date(), jan1=new Date(d0.getFullYear(),0,1);
+  const weekNo=Math.ceil((((d0-jan1)/86400000)+jan1.getDay()+1)/7);
+  return weekNo%2===1?"odd":"even";
+}
+function moneyCats(){
+  const a=Array.isArray(data.__moneyCategories)?data.__moneyCategories:[];
+  if(a.length) return a;
+  const m=modOf("money"); return (m&&m.categories)||[];
+}
 const FIXED_HABITS = ["read","sport","movie"];   // 固定习惯分类（不可删除分类，仅可新建明细）
 function habitLogKey(k){ return k+"Log"; }       // 模块级“今日打卡”日志键
 function habitTodayOn(k){ const L=data[habitLogKey(k)]||{}; return !!L[today()]; }
@@ -1834,6 +1891,15 @@ if("__pomo" in data || "__trend" in data){
 if(data.cycle==null) data.cycle={ partner:"伴侣", lastStart:"", cycleLen:28, periodLen:5, lutealLen:14 };
 // 首页：人生进度设置（生日 / 目标年龄）
 if(data.life==null) data.life={ birth:"", target:80 };
+// 导航偏好：常用模块置顶、其余进「更多」；空模块可自动隐藏（只隐藏入口，不删数据）
+if(!Array.isArray(data.__navPinned)) data.__navPinned=["habits","notes","money"];
+if(data.__hideEmptyNav==null) data.__hideEmptyNav=false;
+if(!Array.isArray(data.__homeCards)) data.__homeCards=["habits","todo","timetable","portfolio","money","intimate"];
+// 课表规则：节次时间覆盖 + 单双周锚点（留空时沿用原有「年内周序」算法）
+if(!data.__ttTimes || typeof data.__ttTimes!=="object" || Array.isArray(data.__ttTimes)) data.__ttTimes={};
+if(data.__weekAnchor==null) data.__weekAnchor="";
+// 记账分类：迁移到可配置列表，旧数据沿用 CONFIG 默认分类
+if(!Array.isArray(data.__moneyCategories)) data.__moneyCategories=((modOf("money")&&modOf("money").categories)||[]).slice();
 // 数据修复：历史上「固定收支补录/交易联动」误写入幽灵数组 data.finance（记账本实际使用 data.money），合并回正
 if(Array.isArray(data.finance)){
   const led=Array.isArray(data.money)?data.money:[];
@@ -1844,6 +1910,7 @@ if(Array.isArray(data.finance)){
   store.save();
 }
 let view = "home";
+let settingsFocus = "";          // 设置页深链：模块页「设置」按钮跳转后定位到对应分组
 let searchQ = "";
 let clockTimer = null;
 let quotes; // 投资行情对象（占位声明，避开 TDZ；真正赋值见 PHASE 2）
@@ -1921,6 +1988,10 @@ const sync = {
     for(const k of Object.keys(local)){
       const lv = local[k], cv = cloud[k];
       if(k==="__avatar"){ out[k] = (lv!==undefined ? lv : cv); continue; }
+      // 偏好类数组按「本地为准」整体合并，避免多端把导航/卡片顺序做并集后重复或乱序
+      if(k==="__navPinned" || k==="__homeCards" || k==="__moneyCategories"){
+        out[k] = Array.isArray(lv) ? lv : cv; continue;
+      }
       if(k==="__tombstones" || k==="__revived"){ out[k] = mergeStampMaps(cv, lv); continue; }
       if(Array.isArray(lv) && Array.isArray(cv)){
         const m = new Map();
@@ -2471,7 +2542,7 @@ function classesTileHTML(){
     return list.map(x=>{
       const isTutoring=x.tag==="tutoring";
       const isCustom=!!x.customSlot;
-      const time=isCustom?`${esc(x.startTime||"")}-${esc(x.endTime||"")}`:(TT_PERIOD_TIME[x.period||1]||"");
+      const time=isCustom?`${esc(x.startTime||"")}-${esc(x.endTime||"")}`:ttPeriodTime(x.period||1);
       const periodLabel=isCustom?`自定义 · ${esc(x.startTime||"")}`:`第${x.period||1}节`;
       return `
       <div class="tc-card ${isTutoring?'tutoring':''} js-pin-open" data-mkey="timetable" data-id="${x.id}">
@@ -2497,7 +2568,10 @@ function classesTileHTML(){
     </div></div>
     <div class="tc-panel" id="cls-today"><div class="tc-strip">${todayCells}</div></div>
     <div class="tc-panel" id="cls-tomorrow" style="display:none"><div class="tc-strip">${tomorrowCells}</div></div>
-    <div class="tt-foot" style="font-size:11px;color:var(--text-secondary);padding:8px 12px;border-top:1px dashed var(--border);margin-top:6px">${icon("book",12)} 提示：切换"明日"提前准备所需书本</div>
+    <div class="tt-foot" style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-secondary);padding:8px 12px;border-top:1px dashed var(--border);margin-top:6px">
+      <span>${icon("book",12)} 提示：切换"明日"提前准备所需书本</span>
+      <button class="btn ghost sm" id="tt-open-week" style="margin-left:auto">查看周课表</button>
+    </div>
   </div>`;
 }
 
@@ -2652,12 +2726,19 @@ function renderHome(){
 
   const sec=(title,en,html)=>html?`${grp(title,en)}<div class="bento">${html}</div>`:"";
   let sections=`<div class="bento" style="margin-top:18px">${lifeTileHTML()}</div>`;
-  if(isModuleOn("habits")) sections+=sec("习惯","HABITS",habitTileHTML());
-  if(isModuleOn("todo")) sections+=sec("今日待办","TODAY'S&nbsp;&nbsp;TASKS",todoTileHTML());
-  if(isModuleOn("timetable")) sections+=sec("今日课表","TODAY&nbsp;&nbsp;·&nbsp;&nbsp;CLASSES",todayClassesTileHTML());
-  if(isModuleOn("portfolio")) sections+=sec("投资行情","PORTFOLIO&nbsp;&nbsp;·&nbsp;&nbsp;MARKET",portfolioTileHTML());
-  if(isModuleOn("money")) sections+=sec("记账本","MONEY&nbsp;&nbsp;&&nbsp;&nbsp;GROWTH",spendTileHTML());
-  if(isModuleOn("intimate")) sections+=sec("亲密健康","INTIMATE&nbsp;&nbsp;HEALTH",intimateTileHTML());
+  const cardDefs={
+    habits:()=>["习惯","HABITS",habitTileHTML()],
+    todo:()=>["今日待办","TODAY'S&nbsp;&nbsp;TASKS",todoTileHTML()],
+    timetable:()=>["今日课表","TODAY&nbsp;&nbsp;·&nbsp;&nbsp;CLASSES",todayClassesTileHTML()],
+    portfolio:()=>["投资行情","PORTFOLIO&nbsp;&nbsp;·&nbsp;&nbsp;MARKET",portfolioTileHTML()],
+    money:()=>["记账本","MONEY&nbsp;&nbsp;&&nbsp;&nbsp;GROWTH",spendTileHTML()],
+    intimate:()=>["亲密健康","INTIMATE&nbsp;&nbsp;HEALTH",intimateTileHTML()],
+  };
+  homeCardKeys().forEach(k=>{
+    if(!isModuleOn(k) || !cardDefs[k]) return;
+    const [title,en,html]=cardDefs[k]();
+    sections+=sec(title,en,html);
+  });
   $("#screen").innerHTML = masthead+sections;
   const ls=$("#btn-life-set"); if(ls) ls.onclick=()=>openLifeSettings();
   wireHome();
@@ -2693,6 +2774,7 @@ function wireHome(){
     }
   });
   wireHomePf();
+  const ttWeek=$("#tt-open-week"); if(ttWeek) ttWeek.onclick=()=>go("timetable");
   const find=el=>(data[el.dataset.mkey]||[]).find(i=>i.id==el.dataset.id);
   // 就地打卡 / 完成
   $("#screen").querySelectorAll(".js-pin-chk").forEach(el=>el.onclick=e=>{
@@ -2716,6 +2798,7 @@ function wireHome(){
     const a=document.getElementById("cls-today"); const b=document.getElementById("cls-tomorrow");
     if(a&&b){ a.style.display=isTmr?"none":""; b.style.display=isTmr?"":"none"; }
   });
+  const weekBtn=$("#tt-open-week"); if(weekBtn) weekBtn.onclick=()=>go("timetable");
 }
 
 /* ---------- INSIGHT ---------- */
@@ -2779,7 +2862,7 @@ function recurringHTML(){
 
 // 新增/编辑固定收支的弹窗
 function openRecurringModal(r){
-  const money=modOf("money"); const cats=money.categories||[];
+  const cats=moneyCats();
   r = r || {id:Date.now(), title:"", type:"expense", amount:"", category:cats[0]||"其他", day:1, sinceYM:curYM(), active:true, endYM:null};
   const ov=document.createElement("div"); ov.className="overlay";
   ov.innerHTML=`<div class="modal flat">
@@ -3099,7 +3182,17 @@ function intimateReview(ym){
     <div class="rv-card"><div class="rv-hd">${icon("calendar",15)} ${mn} 月星期分布</div><div class="catbar">${wdBars}</div></div>`;
 }
 
-/* APP 风格设置页：账号同步 / 数据备份 / 模块开关 / 关于 */
+/* APP 风格设置页：账号 / 数据 / 显示导航 / 模块规则 / 关于 */
+function settingsGroup(id,title,body,note){
+  return `<div class="settings-group" data-setting="${id}"><div class="settings-group-t">${title}</div>
+    <div class="settings-card">${body}</div>${note?`<div class="set-note">${note}</div>`:""}</div>`;
+}
+function setStatus(id,msg){ const el=document.getElementById(id); if(el) el.textContent=msg; }
+function moveInArray(arr,key,dir){
+  const i=arr.indexOf(key), j=i+dir;
+  if(i<0||j<0||j>=arr.length) return arr;
+  [arr[i],arr[j]]=[arr[j],arr[i]]; return arr;
+}
 function renderSettings(){
   const off=data.__moduleOff||{};
   const smap={offline:"未登录 · 仅本地",syncing:"同步中…",synced:"已同步 · 云端",error:"同步失败"};
@@ -3114,25 +3207,100 @@ function renderSettings(){
       <button class="switch ${on?'on':''} js-mod-toggle" data-key="${m.key}" aria-label="${on?'关闭':'开启'}${esc(m.name)}"></button>
     </div>`;
   }).join("");
+
+  const cardOrder=homeCardKeys();
+  const cardNames={habits:"习惯",todo:"今日待办",timetable:"今日课表",portfolio:"投资行情",money:"记账本",intimate:"亲密健康"};
+  const cardRows=HOME_CARD_KEYS.map(k=>{
+    const on=cardOrder.includes(k), idx=cardOrder.indexOf(k);
+    return `<div class="set-row"><input type="checkbox" class="js-card-toggle" data-card-key="${k}" ${on?'checked':''}/>
+      <div class="set-body"><div class="set-t">${esc(cardNames[k])}</div></div>
+      <button class="set-btn js-card-move" data-card-key="${k}" data-dir="-1" ${idx<=0?'disabled':''}>↑</button>
+      <button class="set-btn js-card-move" data-card-key="${k}" data-dir="1" ${idx<0||idx>=cardOrder.length-1?'disabled':''}>↓</button></div>`;
+  }).join("");
+  const pinOrder=pinnedModules();
+  const pinRows=NAV_PINNABLE.map(k=>{
+    const m=modOf(k), on=pinOrder.includes(k), idx=pinOrder.indexOf(k);
+    return `<div class="set-row"><input type="checkbox" class="js-pin-toggle" data-pin-key="${k}" ${on?'checked':''}/>
+      <div class="set-body"><div class="set-t">${esc(m.name)}</div></div>
+      <button class="set-btn js-pin-move" data-pin-key="${k}" data-dir="-1" ${idx<=0?'disabled':''}>↑</button>
+      <button class="set-btn js-pin-move" data-pin-key="${k}" data-dir="1" ${idx<0||idx>=pinOrder.length-1?'disabled':''}>↓</button></div>`;
+  }).join("");
+  const navBody=`
+    <div class="set-row"><span class="set-ic">${icon("grid",17)}</span><div class="set-body"><div class="set-t">空模块自动隐藏</div><div class="set-s">没有数据的模块只隐藏入口，数据保留</div></div>
+      <button class="switch ${data.__hideEmptyNav?'on':''}" id="set-hide-empty" aria-label="空模块自动隐藏"></button></div>
+    <div class="set-row" style="display:block"><div class="set-t" style="margin-bottom:8px">首页卡片</div>
+      <div class="set-subcard">${cardRows}</div><div class="set-note">勾选要显示的卡片，用 ↑↓ 调整顺序；生活进度卡始终显示。</div></div>
+    <div class="set-row" style="display:block"><div class="set-t" style="margin-bottom:8px">常用模块置顶</div>
+      <div class="set-subcard">${pinRows}</div><div class="set-note" id="pin-note">首页 / 待办 / 日历 / 设置固定；最多置顶 4 个模块，其余进入「更多」。</div></div>`;
+
+  const habitRows=(data.checkin||[]).map(x=>`<div class="set-row" style="flex-wrap:wrap"><div class="set-body"><div class="set-t">${esc(x.title||"未命名")}</div></div>
+    <label>周目标 <input class="set-input" type="number" min="0" max="7" data-goal-week="${attr(x.id)}" value="${+x.weekGoal||0}"/></label>
+    <label>月目标 <input class="set-input" type="number" min="0" max="31" data-goal-month="${attr(x.id)}" value="${+x.monthGoal||0}"/></label></div>`).join("")
+    || `<div class="set-row"><div class="set-body"><div class="set-s">还没有习惯，先在习惯页新建。</div></div></div>`;
+
+  const ttInputs=TT_ROWS.filter(r=>r.type==="period").map(r=>`<div class="set-row"><div class="set-body"><div class="set-t">第 ${r.period} 节</div><div class="set-s">${esc(r.time||"")} 为默认值</div></div>
+    <input class="set-input" id="tt-p-${r.period}" value="${attr(data.__ttTimes[r.period]||r.time||"")}" placeholder="如 8:20~9:00"/></div>`).join("");
+  const ttBody=`<div class="set-row"><div class="set-body"><div class="set-t">单双周锚点</div><div class="set-s">留空时沿用原有“年内周序”算法；填写后该周计为单周</div></div>
+      <input class="set-input" type="date" id="set-week-anchor" value="${attr(data.__weekAnchor||"")}"/></div>${ttInputs}
+    <div class="set-row"><div class="set-body"></div><button class="set-btn" id="set-tt-save">保存课表规则</button></div>`;
+
+  const cats=moneyCats();
+  const budgetRows=cats.map((c,i)=>`<div class="set-row"><div class="set-body"><div class="set-t">${esc(c)}</div></div>
+    <input class="set-input" id="set-budget-${i}" type="number" min="0" placeholder="不限" value="${+(data.__budget&&data.__budget.cats&&data.__budget.cats[c])||""}"/></div>`).join("");
+  const moneyBody=`<div class="set-row" style="display:block"><div class="set-t" style="margin-bottom:8px">支出分类</div>
+      <textarea class="set-textarea" id="set-money-cats" rows="2" placeholder="用逗号或换行分隔">${esc(cats.join("、"))}</textarea>
+      <div class="set-note">分类用于记账录入、预算与统计；改名不会改写历史流水。</div></div>${budgetRows}
+    <div class="set-row"><div class="set-body"><div class="set-t">每月总预算</div><div class="set-s">留空或 0 表示不限</div></div>
+      <input class="set-input" id="set-budget-total" type="number" min="0" value="${+(data.__budget&&data.__budget.expense)||""}"/></div>
+    <div class="set-row"><div class="set-body"></div><button class="set-btn" id="set-money-save">保存记账规则</button></div>`;
+
+  const inv=data.__invest||{};
+  const invBody=`<div class="set-row"><div class="set-body"><div class="set-t">TuShare Token</div><div class="set-s">仅作为东财/腾讯接口失败时的备用源</div></div>
+      <input class="set-input" id="set-inv-token" value="${attr(inv.tushareToken||"")}" placeholder="可选"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">自动刷新行情</div><div class="set-s">打开投资页时按间隔刷新</div></div>
+      <button class="switch ${inv.autoRefresh!==false?'on':''}" id="set-inv-auto"></button></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">刷新间隔（秒）</div></div>
+      <input class="set-input" id="set-inv-interval" type="number" min="15" value="${+inv.refreshInterval||60}"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">黄金换算汇率</div><div class="set-s">美元/盎司 → 人民币/克 的参考系数</div></div>
+      <input class="set-input" id="set-inv-gold" type="number" step="0.01" value="${+inv.goldUsdCny||CONFIG.invest.goldUsdCny}"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">启用 CORS 代理</div><div class="set-s">直连失败时再开启</div></div>
+      <button class="switch ${inv.useProxy?'on':''}" id="set-inv-proxy"></button></div>
+    <div class="set-row"><div class="set-body"></div><button class="set-btn" id="set-inv-save">保存行情规则</button></div>`;
+
+  const cyc=data.cycle||{partner:"伴侣",lastStart:"",cycleLen:28,periodLen:5,lutealLen:14};
+  const cycBody=`<div class="set-row"><div class="set-body"><div class="set-t">伴侣称呼</div></div>
+      <input class="set-input" id="set-cy-partner" value="${attr(cyc.partner||"伴侣")}"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">最近一次周期开始日</div></div>
+      <input class="set-input" type="date" id="set-cy-last" value="${attr(cyc.lastStart||"")}"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">平均周期（天）</div></div>
+      <input class="set-input" type="number" min="15" id="set-cy-len" value="${+cyc.cycleLen||28}"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">经期长度（天）</div></div>
+      <input class="set-input" type="number" min="1" id="set-cy-plen" value="${+cyc.periodLen||5}"/></div>
+    <div class="set-row"><div class="set-body"><div class="set-t">黄体期（天）</div></div>
+      <input class="set-input" type="number" min="8" id="set-cy-lut" value="${+cyc.lutealLen||14}"/></div>
+    <div class="set-row"><div class="set-body"></div><button class="set-btn" id="set-cy-save">保存周期规则</button></div>`;
+
   $("#screen").innerHTML=`<div class="settings-wrap">
-    <div class="set-hero"><div class="set-hero-ava"><img src="${attr(data.__avatar||"assets/avatar.jpg")}" alt=""></div><div><h2>设置</h2><p>账号 · 数据 · 模块</p></div></div>
-    <div class="settings-group"><div class="settings-group-t">账号与同步</div><div class="settings-card">
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">云端同步</div><div class="set-s">${syncText}</div></div><span class="set-dot ${esc(sync.status)}"></span></div>
-      <div class="set-row"><span class="set-ic">${icon("user",17)}</span><div class="set-body"><div class="set-t">${esc(userText)}</div><div class="set-s">${sync.user?"已登录，可多设备同步":"登录后可开启云端同步"}</div></div><button class="set-btn" id="set-auth">${sync.user?"退出登录":"登录 / 注册"}</button></div>
-    </div></div>
-    <div class="settings-group"><div class="settings-group-t">数据备份</div><div class="settings-card">
-      <div class="set-row"><span class="set-ic">${icon("download",17)}</span><div class="set-body"><div class="set-t">导出全量备份</div><div class="set-s">业务数据 + 照片/录音，打包为 ZIP</div></div><button class="set-btn" id="set-export">导出</button></div>
+    <div class="set-hero"><div class="set-hero-ava"><img src="${attr(data.__avatar||"assets/avatar.jpg")}" alt=""></div><div><h2>设置</h2><p>账号 · 数据 · 显示 · 模块规则</p></div></div>
+    ${settingsGroup("account","账号与同步",`<div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">云端同步</div><div class="set-s">${syncText}</div></div><span class="set-dot ${esc(sync.status)}"></span></div>
+      <div class="set-row"><span class="set-ic">${icon("user",17)}</span><div class="set-body"><div class="set-t">${esc(userText)}</div><div class="set-s">${sync.user?"已登录，可多设备同步":"登录后可开启云端同步"}</div></div><button class="set-btn" id="set-auth">${sync.user?"退出登录":"登录 / 注册"}</button></div>`)}
+    ${settingsGroup("data","数据备份",`<div class="set-row"><span class="set-ic">${icon("download",17)}</span><div class="set-body"><div class="set-t">导出全量备份</div><div class="set-s">业务数据 + 照片/录音，打包为 ZIP</div></div><button class="set-btn" id="set-export">导出</button></div>
       <div class="set-row"><span class="set-ic">${icon("upload",17)}</span><div class="set-body"><div class="set-t">导入全量备份</div><div class="set-s">从 ZIP 恢复全部数据与媒体</div></div><button class="set-btn" id="set-import">导入</button></div>
       <div class="set-row"><span class="set-ic">${icon("calendar",17)}</span><div class="set-body"><div class="set-t">日历订阅</div><div class="set-s">${sync.user?"只读订阅链接，加入 Apple / Google 日历后自动更新":"登录后订阅链接才会随数据更新；现在可先下载 .ics 导入"}</div>
-        <div class="cal-sub-box"><input id="cal-sub-url" value="${attr(calendarSubscribeURL())}" readonly onclick="this.select()"/><button class="set-btn" id="cal-copy">复制</button><button class="set-btn" id="cal-dl">下载 .ics</button></div></div></div>
-    </div></div>
-    <div class="settings-group"><div class="settings-group-t">功能模块</div><div class="settings-card">${moduleRows}</div>
-      <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
-    <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
-      <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v30</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
-    </div></div>
+        <div class="cal-sub-box"><input id="cal-sub-url" value="${attr(calendarSubscribeURL())}" readonly onclick="this.select()"/><button class="set-btn" id="cal-copy">复制</button><button class="set-btn" id="cal-dl">下载 .ics</button></div></div></div>`)}
+    ${settingsGroup("nav","显示与导航",navBody,"课表入口已收纳到首页卡片与「更多」，不再单独占用一级导航。")}
+    ${settingsGroup("habits","模块规则 · 习惯",`<div class="set-row" style="display:block"><div class="set-t" style="margin-bottom:8px">打卡目标</div>
+      <div class="set-subcard">${habitRows}</div>
+      <div class="set-row" style="border:0"><div class="set-body"></div><button class="set-btn" id="set-habits-save">保存目标</button><span class="set-save-tip" id="set-habits-tip"></span></div></div>`)}
+    ${settingsGroup("timetable","模块规则 · 课表",ttBody,"节次时间一学期改一次即可；课程条目仍在周课表中编辑。")}
+    ${settingsGroup("money","模块规则 · 记账",moneyBody,"预算与分类属于长期规则；每日流水仍在记账本录入。")}
+    ${settingsGroup("invest","模块规则 · 投资行情",invBody,"行情源与刷新参数在这里统一维护，投资页保留行情、交易与图表。")}
+    ${settingsGroup("intimate","模块规则 · 亲密健康",cycBody,"周期参数属于长期规则；记录与月历仍在亲密健康页。日历法估算仅供参考，非避孕依据。")}
+    ${settingsGroup("modules","功能模块",moduleRows,"关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。")}
+    ${settingsGroup("about","关于",`<div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v31</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>`)}
   </div>`;
+
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
   $("#set-export").onclick=e=>backup.exportFull(e.currentTarget);
   $("#set-import").onclick=()=>$("#fullInput").click();
@@ -3145,7 +3313,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="30"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="31"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -3155,6 +3323,81 @@ function renderSettings(){
     data.__moduleOff[k]=!data.__moduleOff[k];
     persist(); buildNav(); renderSettings();
   });
+
+  $("#set-hide-empty").onclick=()=>{ data.__hideEmptyNav=!data.__hideEmptyNav; persist(); buildNav(); renderSettings(); };
+  $("#screen").querySelectorAll(".js-card-toggle").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.cardKey, arr=homeCardKeys();
+    data.__homeCards=el.checked ? HOME_CARD_KEYS.filter(x=>x===k||arr.includes(x)) : arr.filter(x=>x!==k);
+    persist(); renderSettings();
+  });
+  $("#screen").querySelectorAll(".js-card-move").forEach(el=>el.onclick=()=>{
+    const arr=homeCardKeys(); moveInArray(arr,el.dataset.cardKey,+el.dataset.dir);
+    data.__homeCards=arr; persist(); renderSettings();
+  });
+  $("#screen").querySelectorAll(".js-pin-toggle").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.pinKey, arr=pinnedModules().slice();
+    if(el.checked){
+      if(arr.length>=4){ el.checked=false; setStatus("pin-note","最多置顶 4 个模块，请先取消一个。"); return; }
+      arr.push(k);
+    } else { const i=arr.indexOf(k); if(i>=0) arr.splice(i,1); }
+    data.__navPinned=arr; persist(); buildNav(); renderSettings();
+  });
+  $("#screen").querySelectorAll(".js-pin-move").forEach(el=>el.onclick=()=>{
+    const arr=pinnedModules().slice(); moveInArray(arr,el.dataset.pinKey,+el.dataset.dir);
+    data.__navPinned=arr; persist(); buildNav(); renderSettings();
+  });
+  $("#set-habits-save").onclick=()=>{
+    $("#screen").querySelectorAll("[data-goal-week]").forEach(w=>{
+      const x=(data.checkin||[]).find(v=>String(v.id)===String(w.dataset.goalWeek)); if(!x) return;
+      x.weekGoal=Math.max(0,Math.min(7,+w.value||0));
+      const m=$("#screen").querySelector('[data-goal-month="'+w.dataset.goalWeek+'"]');
+      x.monthGoal=m?Math.max(0,Math.min(31,+m.value||0)):0;
+    });
+    persist(); setStatus("set-habits-tip","已保存");
+  };
+  $("#set-tt-save").onclick=()=>{
+    data.__ttTimes=data.__ttTimes||{};
+    TT_ROWS.filter(r=>r.type==="period").forEach(r=>{
+      const v=($("#tt-p-"+r.period)||{}).value;
+      if(v && v.trim() && v.trim()!==r.time) data.__ttTimes[r.period]=v.trim();
+      else delete data.__ttTimes[r.period];
+    });
+    data.__weekAnchor=($("#set-week-anchor")||{}).value||"";
+    persist(); setStatus("set-tt-save","已保存课表规则");
+  };
+  $("#set-money-save").onclick=()=>{
+    const raw=($("#set-money-cats")||{}).value||"";
+    const cats=raw.split(/[,，\n、]+/).map(s=>s.trim()).filter(Boolean);
+    data.__moneyCategories=cats.length?cats:["其他"];
+    const bud=data.__budget||{cats:{}};
+    const next={}; data.__moneyCategories.forEach((c,i)=>{ const v=+(($("#set-budget-"+i)||{}).value)||0; if(v>0) next[c]=v; });
+    bud.cats=next; bud.expense=Math.max(0,+(($("#set-budget-total")||{}).value)||0);
+    data.__budget=bud; persist(); setStatus("set-money-save","已保存记账规则");
+  };
+  $("#set-inv-auto").onclick=e=>e.currentTarget.classList.toggle("on");
+  $("#set-inv-proxy").onclick=e=>e.currentTarget.classList.toggle("on");
+  $("#set-inv-save").onclick=()=>{
+    data.__invest=data.__invest||{};
+    data.__invest.tushareToken=(($("#set-inv-token")||{}).value||"").trim();
+    data.__invest.autoRefresh=$("#set-inv-auto").classList.contains("on");
+    data.__invest.refreshInterval=Math.max(15,+(($("#set-inv-interval")||{}).value)||60);
+    data.__invest.goldUsdCny=Math.max(0.01,+(($("#set-inv-gold")||{}).value)||CONFIG.invest.goldUsdCny);
+    data.__invest.useProxy=$("#set-inv-proxy").classList.contains("on");
+    persist(); setStatus("set-inv-save","已保存行情规则");
+  };
+  $("#set-cy-save").onclick=()=>{
+    data.cycle={ partner:(($("#set-cy-partner")||{}).value||"").trim()||"伴侣",
+      lastStart:(($("#set-cy-last")||{}).value||"").trim(),
+      cycleLen:Math.max(15,+(($("#set-cy-len")||{}).value)||28),
+      periodLen:Math.max(1,+(($("#set-cy-plen")||{}).value)||5),
+      lutealLen:Math.max(8,+(($("#set-cy-lut")||{}).value)||14) };
+    persist(); setStatus("set-cy-save","已保存周期规则");
+  };
+  if(settingsFocus){
+    const target=document.querySelector('.settings-group[data-setting="'+settingsFocus+'"]');
+    if(target){ target.classList.add("focus"); target.scrollIntoView({block:"start",behavior:"smooth"}); }
+    settingsFocus="";
+  }
 }
 
 function renderInsight(){
@@ -3341,9 +3584,9 @@ function renderModule(key){
   // 财务总览 / 负债 接线（仅记账本存在这些元素）
   const foOpen=$("#fo-opening"); if(foOpen) foOpen.onchange=()=>{ data.__cashOpening=Math.max(0,+foOpen.value||0); persist(); renderModule("money"); };
   const foLink=$("#fo-link"); if(foLink) foLink.onchange=()=>{ data.__linkTradeToLedger=foLink.checked; if(foLink.checked) syncTradeLedger(); persist(); renderModule("money"); };
-  const bb=$("#btn-budget"); if(bb) bb.onclick=()=>openBudgetModal();
+  const bb=$("#btn-budget"); if(bb) bb.onclick=()=>go("settings","money");
   const goalToggle=$("#goal-toggle"); if(goalToggle) goalToggle.onclick=()=>{ goalCardOpen=!goalCardOpen; renderModule(key); };
-  $("#screen").querySelectorAll(".js-goal-set").forEach(b=>b.onclick=()=>openGoalModal(b.dataset.id));
+  $("#screen").querySelectorAll(".js-goal-set").forEach(b=>b.onclick=()=>go("settings","habits"));
   const lbAdd=$("#lb-add"); if(lbAdd) lbAdd.onclick=()=>openLiabilityModal(null);
   $("#screen").querySelectorAll(".js-lb-del").forEach(b=>b.onclick=()=>{ const it=(data.liabilities||[]).find(x=>x.id==b.dataset.id); data.liabilities=(data.liabilities||[]).filter(x=>x.id!=b.dataset.id); if(it) markTomb("liabilities",[it]); persist(); renderModule("money"); });
   // 视图切换
@@ -3365,7 +3608,7 @@ function renderModule(key){
       const addBtn=calEl.querySelector("#ic-add"); if(addBtn) addBtn.onclick=()=>{ openEditor("intimate", null, {date:addBtn.dataset.date}); };
       calEl.querySelectorAll(".ic-rec").forEach(r=>r.onclick=()=>{ openEditor("intimate", (data.intimate||[]).find(i=>i.id==r.dataset.edit)); });
     }
-    const cb=$("#btn-cycle"); if(cb) cb.onclick=()=>openCycleSettings();
+    const cb=$("#btn-cycle"); if(cb) cb.onclick=()=>go("settings","intimate");
   }
   const bn=$("#btn-new"); if(bn) bn.onclick=()=>openEditor(key,null);
   const tb=$("#btn-trash"); if(tb) tb.onclick=()=>openTrash(key);
@@ -3651,10 +3894,8 @@ function renderTimetable(key){
   const days=["周一","周二","周三","周四","周五","周六","周日"];
   const dayKeys=[1,2,3,4,5,6,7];
   const today_dow=((new Date().getDay()+6)%7)+1; // 1=周一
-  // 单双周：以年内周序奇偶判定本周类型
-  const d0=new Date(); const jan1=new Date(d0.getFullYear(),0,1);
-  const weekNo=Math.ceil((((d0-jan1)/86400000)+jan1.getDay()+1)/7);
-  const curWeek=weekNo%2===1?"odd":"even";
+  // 单双周：优先使用设置里的锚点周（锚点周计为单周），否则沿用年内周序
+  const curWeek=currentWeekType();
   // 分离固定节次课程与自定义时段课程
   const fixed=all.filter(x=>!x.customSlot);
   const custom=all.filter(x=>!!x.customSlot);
@@ -3673,14 +3914,14 @@ function renderTimetable(key){
       return `<div class="${cls}">${d}</div>`;
     }).join("");
 
-  // 按 TT_ROWS 顺序构建行（含课间休息）
-  const rows=TT_ROWS.map(r=>{
+  // 按设置中的节次时间顺序构建行（含课间休息；时间可被设置覆盖）
+  const rows=ttRows().map(r=>{
     if(r.type==="break"){
       return `<div class="tt-break"><div class="tt-pd"></div><div class="tt-break-label">${esc(r.label)} <span class="tt-break-time">${esc(r.time||"")}</span></div></div>`;
     }
     // period 行
     const p=r.period;
-    const time=TT_PERIOD_TIME[p]||"";
+    const time=ttPeriodTime(p);
     const rowHead=`<div class="tt-pd"><span class="tt-period">第${p}节</span>${time?`<span class="tt-time">${esc(time)}</span>`:''}</div>`;
     const cells=dayKeys.map(d=>{
       const item=lookup[d+"_"+p];
@@ -4090,7 +4331,7 @@ function openEditor(key,item,prefill){
         <div class="opt ${d.type!=='income'?'on':''}" data-v="expense">支出</div><div class="opt ${d.type==='income'?'on':''}" data-v="income">收入</div></div></div>
       <div class="frow"><div class="field"><label>项目</label><input id="f-title" value="${attr(d.title)}" placeholder="午餐 / 稿费"/></div>
       <div class="field"><label>金额 ¥</label><input id="f-amt" type="number" value="${d.amount??''}" placeholder="0"/></div></div>
-      <div class="field"><label>分类</label><div class="seg" id="f-cat">${(m.categories||[]).map(c=>`<div class="opt ${c===d.category?'on':''}" data-v="${attr(c)}" style="flex:0 0 auto;min-width:auto">${esc(c)}</div>`).join("")}</div></div>
+      <div class="field"><label>分类</label><div class="seg" id="f-cat">${(m.type==="finance"?moneyCats():(m.categories||[])).map(c=>`<div class="opt ${c===d.category?'on':''}" data-v="${attr(c)}" style="flex:0 0 auto;min-width:auto">${esc(c)}</div>`).join("")}</div></div>
       <div class="field"><label>日期</label><input id="f-date" type="date" value="${d.date||isoToday()}"/></div>`;
   } else if(m.type==="timetable"){
     const days=[{v:1,l:"周一"},{v:2,l:"周二"},{v:3,l:"周三"},{v:4,l:"周四"},{v:5,l:"周五"},{v:6,l:"周六"},{v:7,l:"周日"}];
@@ -4410,7 +4651,7 @@ function openEditor(key,item,prefill){
     }
     else if(m.type==="intimate"){ d.date=val("#f-date")||isoToday(); d.behavior=seg("#f-behavior")||"partner"; d.partner=(val("#f-partner")||"").trim(); d.location=(val("#f-loc")||"").trim(); d.protection=[..._prot]; d.toys=[..._toys]; d.duration=Math.max(0,+val("#f-duration")||0); d.rating=_rating; d.mood=seg("#f-mood")||""; d.note=(val("#f-note")||"").trim(); }
     else if(m.type==="checkin"){ d.monthGoal=Math.max(0,+val("#f-month-goal")||0); d.weekGoal=Math.max(0,+val("#f-week-goal")||0); }
-    else if(m.type==="finance"){ d.type=seg("#f-ftype")||"expense"; d.amount=Math.max(0,+val("#f-amt")||0); d.category=seg("#f-cat")||(m.categories&&m.categories[0])||"其他"; d.date=val("#f-date"); }
+    else if(m.type==="finance"){ d.type=seg("#f-ftype")||"expense"; d.amount=Math.max(0,+val("#f-amt")||0); d.category=seg("#f-cat")||moneyCats()[0]||"其他"; d.date=val("#f-date"); }
     else if(m.type==="note"){ d.mood=seg("#f-mood")||d.mood||""; d.content=(val("#f-content")||"").trim(); d.date=val("#f-date"); d.loc=(val("#f-loc")||"").trim(); d.photos=editorPhotos; d.audio=editorAudio; d.tags=(val("#f-tags")||"").trim().split(/[、,，]/).map(s=>s.trim()).filter(Boolean); }
     else if(m.type==="timetable"){
       d.subject=(val("#f-title")||"").trim()||"未命名课程";
@@ -4528,7 +4769,7 @@ function newItem(m){ const base={id:Date.now()}; let item;
   if(m.type==="todo") item={...base,title:"",done:false,note:"",date:"",time:"",subtasks:[]};
   else if(m.type==="checkin") item={...base,title:"",log:{},monthGoal:0};
   else if(m.type==="progress") item={...base,title:"",current:0,target:(m.unit==="页"?100:20),unit:m.unit||"",note:"",reflection:"",quotes:[],tags:[],monthGoal:0};
-  else if(m.type==="finance") item={...base,title:"",type:"expense",amount:"",category:(m.categories&&m.categories[0])||"其他",date:isoToday()};
+  else if(m.type==="finance") item={...base,title:"",type:"expense",amount:"",category:moneyCats()[0]||"其他",date:isoToday()};
   else if(m.type==="timetable") item={...base,subject:"",day:1,period:1,teacher:"",location:"",note:"",tag:"normal",customSlot:false,startTime:"",endTime:""};
   else if(m.type==="portfolio") item={...base,code:"",name:"",kind:"stock",qty:0,costPrice:0,buyDate:isoToday(),sector:"",tags:[],targetPrice:0,stopLossPrice:0,note:"",monthGoal:0};
   else if(m.type==="trades") item={...base,code:"",name:"",action:"buy",qty:0,price:0,fee:0,date:isoToday(),note:""};
@@ -4694,8 +4935,9 @@ function openTrash(key, keys){
 
 /* ---------- router / sidebar ---------- */
 function dateStr(){ const n=new Date(); const wd="日一二三四五六"[n.getDay()]; return `${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日 周${wd}`; }
-function go(v){
+function go(v, focus){
   if(v!=="home"&&v!=="insight"&&v!=="settings"&&v!=="calendar"&&!isModuleOn(v)) v="home";
+  settingsFocus = (v==="settings" && focus) ? focus : "";
   view=v; searchQ=""; renderNavActive(); render(); window.scrollTo({top:0});
 }
 function render(){
@@ -4787,26 +5029,59 @@ function renderGroupTradesShell(){
   window.$ = old$;
 }
 
+function navLabel(key,name){
+  return `<span class="nav-full">${esc(name)}</span><span class="nav-short">${esc(NAV_SHORT[key]||name)}</span>`;
+}
 function buildNav(){
   $("#brandName").textContent=CONFIG.owner; $("#brandSlogan").textContent=CONFIG.slogan;
-  // 只渲染顶层模块（有 parent 字段的子模块不显示在导航）
-  const topMods = CONFIG.modules.filter(m=>!m.parent && isModuleOn(m.key));
-  // 手机端导航文案精简：桌面显示完整名，手机显示短名（span 切换由 CSS 控制）
-  const NAV_SHORT={home:"首页",todo:"待办",habits:"习惯",money:"记账",notes:"笔记",timetable:"课表",portfolio:"投资",calendar:"日历",insight:"复盘",intimate:"健康",settings:"设置"};
-  const navLabel=(key,name)=>`<span class="nav-full">${esc(name)}</span><span class="nav-short">${esc(NAV_SHORT[key]||name)}</span>`;
-  const html=[`<div class="navi" data-go="home">${icon("home",19)}${navLabel("home","首页")}</div>`,
-    `<div class="nav-sep">功能模块</div>`]
-    .concat(topMods.map(m=>`<div class="navi" data-go="${m.key}">${icon(m.icon,19)}${navLabel(m.key,m.name)}</div>`))
-    .concat([`<div class="nav-sep">统计</div>`, `<div class="navi" data-go="calendar">${icon("calendar",19)}${navLabel("calendar","统一日历")}</div>`, `<div class="navi" data-go="insight">${icon("chart",19)}${navLabel("insight","复盘")}</div>`, `<div class="navi" data-go="settings">${icon("settings",19)}${navLabel("settings","设置")}</div>`]);
+  // 方案 2：首页/待办/日历/设置固定；其余模块分「置顶」与「更多」，课表不再占一级入口
+  const pinned=pinnedModules().filter(m=>!data.__hideEmptyNav || moduleHasData(m));
+  const more=moreNavItems();
+  const moreKeys=more.map(m=>m.key).join(",");
+  const html=[
+    `<div class="navi" data-go="home">${icon("home",19)}${navLabel("home","首页")}</div>`,
+    `<div class="nav-sep">常用</div>`,
+    `<div class="navi" data-go="todo">${icon("list",19)}${navLabel("todo","今日待办")}</div>`,
+  ]
+    .concat(pinned.map(k=>{
+      const m=modOf(k);
+      return `<div class="navi" data-go="${k}">${icon(m.icon,19)}${navLabel(k,m.name)}</div>`;
+    }))
+    .concat([`<div class="navi" data-go="__more" data-more-keys="${attr(moreKeys)}">${icon("grid",19)}${navLabel("__more","更多")}</div>`])
+    .concat([`<div class="nav-sep">固定</div>`,
+      `<div class="navi" data-go="calendar">${icon("calendar",19)}${navLabel("calendar","统一日历")}</div>`,
+      `<div class="navi" data-go="settings">${icon("settings",19)}${navLabel("settings","设置")}</div>`]);
   $("#nav").innerHTML=html.join("");
-  $("#nav").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
+  $("#nav").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{
+    if(el.dataset.go==="__more") openMoreMenu(); else go(el.dataset.go);
+  });
   renderNavActive();
+}
+function openMoreMenu(){
+  const items=moreNavItems();
+  const rows=items.length ? items.map(m=>`<div class="set-row js-more-item" data-more-go="${m.key}" style="cursor:pointer">
+    <span class="set-ic">${icon(m.icon,17)}</span><div class="set-body"><div class="set-t">${esc(m.name)}</div></div>
+    <button class="set-btn">打开</button></div>`).join("")
+    : `<div style="padding:18px;text-align:center;color:var(--text-tertiary);font-size:12.5px">暂无其他模块，可在设置里开启或置顶。</div>`;
+  showModal(`<div class="modal-hd">${icon("grid",16)} 更多模块</div>
+    <p style="color:var(--text-secondary);font-size:12.5px;margin:0 0 10px">低频模块放在这里，入口更清爽；数据不会受影响。</p>
+    <div class="settings-card">${rows}</div>
+    <div class="modal-foot"><button class="btn" id="more-close">关闭</button></div>`);
+  $("#more-close").onclick=closeModal;
+  $("#modal-root").querySelectorAll(".js-more-item").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.moreGo; closeModal(); go(k);
+  });
 }
 function renderNavActive(){
   // 子模块的 active 也要高亮其父模块
   const m = modOf(view);
   const topKey = (m && m.parent) ? m.parent : view;
   $("#nav").querySelectorAll(".navi").forEach(el=>el.classList.toggle("active", el.dataset.go===topKey));
+  const moreEl=$("#nav").querySelector('[data-go="__more"]');
+  if(moreEl){
+    const keys=String(moreEl.dataset.moreKeys||"").split(",").filter(Boolean);
+    moreEl.classList.toggle("active", keys.includes(topKey));
+  }
   const bs=$("#btnSettings"); if(bs) bs.classList.toggle("active", view==="settings");
   // 移动端导航可横向滚动：把当前项滚入可视区，避免只露出半截高亮块
   const nav=$("#nav"), active=nav.querySelector(".navi.active");
@@ -5359,7 +5634,7 @@ async function renderPortfolio(){
       <span class="pf-st-l">${icon("settings",13)} 投资设置</span>
       <label class="pf-toggle"><input type="checkbox" id="pf-auto" ${autoRefresh?'checked':''}/> 自动刷新</label>
       <span class="pf-token ${tokenSet?'set':'set'}" id="pf-token-status">${tokenSet?`${icon("check",10)} TuShare Token 已设置`:`${icon("check",10)} 东财/腾讯 实时行情已就绪（免 Token）`}</span>
-      <button class="btn ghost sm" id="pf-token-btn">${icon("key",10)} 设置 Token</button>
+      <button class="btn ghost sm" id="pf-token-btn">${icon("settings",10)} 行情设置</button>
     </div>`;
 
   $("#screen").innerHTML = `${pageHeadHTML("portfolio",m,m.desc)}
@@ -5496,8 +5771,8 @@ function bindPortfolioEvents(){
     if(autoEl.checked) startPortfolioAutoRefresh(); else stopPortfolioAutoRefresh();
   };
 
-  // Token 设置
-  $("#pf-token-btn").onclick = ()=>openTokenDialog();
+  // 行情规则统一在设置页维护，模块页只保留跳转入口
+  $("#pf-token-btn").onclick = ()=>go("settings","invest");
 
   // 启动自动刷新
   if((data.__invest && data.__invest.autoRefresh!==false) || CONFIG.invest.autoRefresh){
@@ -5861,7 +6136,7 @@ function financeBudgetCard(m, ym){
   const bud = data.__budget || {};
   const catsBud = bud.cats || {};
   ym = ym || curYM();
-  const cats = m.categories || [];
+  const cats = moneyCats();
   const rows = cats.map(c=>{
     const spent = (data.money||[]).filter(x=>x.type==="expense" && (x.category||"其他")===c && (x.date||"").startsWith(ym))
       .reduce((a,x)=>a+ +x.amount,0);
@@ -5890,7 +6165,7 @@ function financeBudgetCard(m, ym){
 function openBudgetModal(){
   const m = modOf("money");
   const bud = data.__budget || {}; bud.cats = bud.cats || {};
-  const cats = m.categories || [];
+  const cats = moneyCats();
   const rows = cats.map((c,i)=>`<div class="field" style="flex-direction:row;align-items:center;gap:10px;margin:6px 0">
      <label style="flex:1;margin:0">${esc(c)}</label>
      <input id="bud-${i}" type="number" value="${bud.cats[c]||""}" placeholder="不限" style="width:120px"/></div>`).join("");
@@ -6118,6 +6393,15 @@ const PORTFOLIO_CSS = `
 .switch.on{background:var(--accent)}
 .switch.on::after{left:21px}
 .set-note{font-size:11.5px;color:var(--text-tertiary);line-height:1.6;padding:4px 6px}
+.settings-group.focus .settings-card{outline:2px solid var(--accent);outline-offset:3px}
+.set-subcard{border:1px solid var(--border);border-radius:var(--radius-control);overflow:hidden;background:var(--surface-nested)}
+.set-subcard .set-row{min-height:46px;padding:8px 12px;background:var(--surface-card)}
+.set-input,.set-textarea{border:1px solid var(--border-input);background:var(--surface-nested);color:var(--text);border-radius:var(--radius-control);padding:6px 9px;font-size:12px;max-width:100%}
+.set-input{width:132px}
+.set-textarea{width:100%;resize:vertical;line-height:1.6}
+.set-row label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-secondary)}
+.set-save-tip{font-size:11.5px;color:var(--module-2);margin-left:10px}
+.set-btn:disabled{opacity:.35;cursor:not-allowed}
 
 /* 财务总览 */
 .fin-overview{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-tile);box-shadow:var(--shadow-card);padding:var(--pad-card);margin-bottom:14px}
