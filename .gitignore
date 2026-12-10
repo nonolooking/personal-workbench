@@ -1,0 +1,4 @@
+.playwright-cli/
+supabase/.temp/
+personal-workbench-src.zip
+*.log

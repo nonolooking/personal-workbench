@@ -976,8 +976,14 @@
     .modal .sub { font-size: 12px; margin: 4px -14px 0; padding: 0 14px 12px; }
     .modal .field { margin-bottom: 10px; }
     .modal .field label { font-size: 12px; margin-bottom: 4px; }
-    .modal input, .modal textarea { padding: 8px 10px; font-size: 14px; border-radius: 9px; }
-    .modal textarea { min-height: 56px; }
+    /* 输入字号必须 ≥16px：iOS Safari 聚焦小于 16px 的输入框会自动放大页面，
+       导致弹窗被放大、底部「保存」被顶出屏幕 */
+    .modal input, .modal textarea, .modal select { padding: 9px 10px; font-size: 16px; border-radius: 9px; }
+    .modal textarea { min-height: 64px; }
+    /* 同一规则覆盖 showModal 体系与弹窗外的可输入控件 */
+    .modal-body input, .modal-body textarea, .modal-body select,
+    .modal-card input, .modal-card textarea, .modal-card select,
+    .login-card .field input, .cal-sub-box input, .fo-opening input { font-size: 16px !important; }
     .modal .seg { gap: 6px; }
     .modal .seg .opt { padding: 8px 6px; font-size: 12.5px; min-width: 0; border-radius: 9px; }
     .modal .modal-actions { margin: 14px -14px 0; padding: 12px 14px; }
@@ -1353,6 +1359,8 @@
     --gold: var(--state-today);
     --star: var(--state-today);
     --radius-group: 12px;
+    --vvh: 100vh;                        /* 可视视口高度（JS 按 visualViewport 实时写入） */
+    --vvt: 0px;                         /* 可视视口顶部偏移（页面滚动/键盘弹出时变化） */
     /* 模块色只保留极弱区分，不再作为装饰重点 */
     --module-1: #7f8fa2;
     --module-2: #7e9b8d;
@@ -1450,14 +1458,39 @@
   .ucal-tl-now span { background:var(--state-today) !important; }
   .ucal-cell.selected { outline-color:var(--state-action) !important; }
 
-  /* 手机端：弹窗改为底部面板，滑入只回应“打开”这一动作 */
+  /* 手机端：弹窗为居中卡片（非满屏），跟随可视视口收缩，操作条吸底始终可见 */
   @media (max-width:640px){
     .navi.active::before { left:50%; top:auto; bottom:0; transform:translateX(-50%); width:18px; height:3px; border-radius:3px 3px 0 0; }
-    .modal-root { align-items:flex-end !important; padding:0 !important; }
-    .modal-card { width:100% !important; max-width:none !important; border-radius:18px 18px 0 0 !important; max-height:88vh; animation:sheetUp .2s ease !important; }
-    .overlay { align-items:flex-end !important; justify-content:center !important; padding:0 !important; }
-    .overlay .modal { width:100% !important; max-width:none !important; border-radius:18px 18px 0 0 !important; max-height:88vh; animation:sheetUp .2s ease !important; }
-    @keyframes sheetUp { from { transform:translateY(16px); opacity:.6; } }
+    /* iOS 键盘弹出时 fixed 遮罩不会自动收缩：按 visualViewport 手动对齐可见区域 */
+    .overlay, .modal-root {
+      top: var(--vvt, 0px) !important; bottom: auto !important;
+      height: var(--vvh, 100dvh) !important;
+      align-items: flex-start !important; justify-content: center !important;
+      overflow-y: auto !important;
+      padding: 12px !important;
+    }
+    .overlay .modal, .modal-card {
+      width: 100% !important; max-width: 430px !important;
+      margin: auto !important;            /* 垂直居中；内容超高时仍可从顶部滚动 */
+      border-radius: 16px !important;
+      max-height: calc(var(--vvh, 100dvh) - 24px) !important;
+      overflow-x: hidden;
+      animation: pop .18s cubic-bezier(.2,.8,.3,1) !important;
+    }
+    /* 操作条吸底：无论内容多长、键盘是否弹出，取消/保存始终可见 */
+    .modal-actions, .modal.flat .modal-f, .modal-card .modal-foot {
+      position: sticky !important; bottom: 0; z-index: 3; background: var(--surface-card);
+    }
+    .modal.flat .modal-f { margin-top: 0; padding: 12px 20px; border-top: 1px solid var(--border); }
+    /* 表单不横向溢出 */
+    .field, .frow .field { min-width: 0; }
+    .frow { flex-wrap: wrap; }
+    .modal textarea { min-height: 64px; }
+    /* 弹窗内输入控件统一 16px：iOS 聚焦不再自动放大页面 */
+    .modal input, .modal textarea, .modal select,
+    .modal-body input, .modal-body textarea, .modal-body select,
+    .modal-card input, .modal-card textarea, .modal-card select,
+    .login-card input { font-size: 16px !important; }
   }
 
   /* 首页收敛：人生进度为状态展示，用中性色；今日列用琥珀语义 */
@@ -3228,7 +3261,7 @@ function renderSettings(){
       <div class="set-note">关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。</div></div>
     <div class="settings-group"><div class="settings-group-t">关于</div><div class="settings-card">
       <div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v26</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v27</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>
     </div></div>
   </div>`;
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3243,7 +3276,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="26"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="27"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -4935,6 +4968,31 @@ syncTradeLedger();
 render();
 // 初始化云同步（检查是否已登录，自动拉取云端数据）
 sync.init();
+
+/* ============================================================
+   移动端软键盘适配
+   iOS Safari 聚焦输入框会滚动页面、压缩可视视口。这里把可视视口
+   的实时高度/偏移写进 CSS 变量，弹窗据此收缩，避免「保存」被键盘遮住。
+   ============================================================ */
+(function setupViewportSync(){
+  const vv = window.visualViewport;
+  if(!vv) return;                       // 旧浏览器：用 100dvh 兜底即可
+  const root = document.documentElement;
+  let raf = 0;
+  function apply(){
+    raf = 0;
+    const h = Math.round(vv.height);
+    const t = Math.round(vv.offsetTop || 0);
+    root.style.setProperty("--vvh", h + "px");
+    root.style.setProperty("--vvt", t + "px");
+  }
+  function schedule(){ if(!raf) raf = requestAnimationFrame(apply); }
+  vv.addEventListener("resize", schedule);
+  vv.addEventListener("scroll", schedule);
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  apply();
+})();
 
 /* ============================================================
    PHASE 2 — 投资行情层（TuShare HTTP + 缓存 + 降级）
