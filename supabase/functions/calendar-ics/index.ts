@@ -129,15 +129,19 @@ Deno.serve(async (req) => {
   if (!token) return json({ error: "missing token" }, 400);
   if (!SUPABASE_URL || !SERVICE_KEY) return json({ error: "server not configured" }, 500);
 
+  // 不用 PostgREST 的 JSONB 过滤语法（-> 会把值当 JSON，带引号容易匹配失败），
+  // 直接取回数据列后在函数内按令牌查找，稳定且便于排错。
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/workbench_data?select=data&data->__calToken=eq.${encodeURIComponent(token)}&limit=1`,
+    `${SUPABASE_URL}/rest/v1/workbench_data?select=data&limit=1000`,
     { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } },
   );
   if (!res.ok) return json({ error: "data lookup failed" }, 502);
   const rows = await res.json();
-  if (!Array.isArray(rows) || !rows.length) return json({ error: "invalid token" }, 404);
+  if (!Array.isArray(rows)) return json({ error: "data lookup failed" }, 502);
+  const row = rows.find(r => (r.data || {}).__calToken === token);
+  if (!row) return json({ error: "invalid token" }, 404);
 
-  return new Response(buildICS(rows[0].data || {}), {
+  return new Response(buildICS(row.data || {}), {
     headers: { ...CORS, "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store" },
   });
 });
