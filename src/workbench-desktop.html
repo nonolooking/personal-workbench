@@ -1808,8 +1808,11 @@ function homeCardKeys(){
   return data.__homeCards.filter(k=>HOME_CARD_KEYS.includes(k));
 }
 function moduleListItems(){
+  // 设置页专用短描述：长度统一，保证所有模块行副标题单行显示、行高一致
+  const shortDesc={habits:"每日习惯 · 自由打卡",money:"收入·支出·分类·占比",notes:"日记·摘录·灵感",
+    timetable:"一周课程安排·教师",portfolio:"持仓·行情·收益",intimate:"身体·亲密健康记录"};
   const arr=CONFIG.modules.filter(m=>!m.parent)
-    .map(m=>({key:m.key,name:m.name,icon:m.icon,desc:m.desc||"",card:HOME_CARD_KEYS.includes(m.key),on:isModuleOn(m.key)}));
+    .map(m=>({key:m.key,name:m.name,icon:m.icon,desc:shortDesc[m.key]||m.desc||"",card:HOME_CARD_KEYS.includes(m.key),on:isModuleOn(m.key)}));
   arr.push({key:"insight",name:"复盘",icon:"chart",desc:"按月回顾各板块表现",card:false,on:true});
   return arr;
 }
@@ -3225,7 +3228,8 @@ function renderSettings(){
   const pane=settingsPane;
   const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   const goPane=p=>{ settingsPane=p; renderSettings(); window.scrollTo({top:0}); };
-  const hero=(title,sub,back)=>`<div class="set-hero"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>${back?`<button class="set-btn js-set-back" data-back="${back}" style="margin-left:auto">← 返回</button>`:""}</div>`;
+  /* 二级页不再重复大标题：顶部只留返回条，页面名称由下方分组标题承担 */
+  const backbar=(back,label)=>`<div class="set-backbar"><button class="set-back js-set-back" data-back="${back}">${esc(label||"返回")}</button></div>`;
   /* —— 统一行构件 ——
      标准行 64px：图标槽 32px ＋ 标题/副标题 ＋ 右侧控件（.set-ctl）
      复合行 98px：上行标题 ＋ 下行控件条（模块行 / 习惯条目）
@@ -3266,7 +3270,7 @@ function renderSettings(){
         : `<span class="set-chk set-chk-off">固定入口</span>`;
     // 待办 / 习惯已没有独立页面：不再提供“进入”，改为提示它们的使用位置
     const retiredTip = m.key==="todo" ? "清单在首页"
-      : m.key==="habits" ? "打卡在首页 · 管理在设置"
+      : m.key==="habits" ? "管理在设置"
       : "";
     const openBtn = retiredTip
       ? `<span class="set-chk set-chk-off">${retiredTip}</span>`
@@ -3293,7 +3297,7 @@ function renderSettings(){
   let habitBody=(data.checkin||[]).map(x=>`<div class="set-row-duo">
     <div class="set-duo-top"><span class="set-ic">${icon("leaf",17)}</span>
       <div class="set-body"><div class="set-t">${esc(x.title||"未命名")}</div>
-        <div class="set-s">打卡在首页完成；连续天数等数据在「复盘」查看</div></div>
+        <div class="set-s">打卡在首页 · 连续天数见复盘</div></div>
       <div class="set-ctl"><button class="set-btn set-btn-mini js-habit-edit" data-id="${attr(x.id)}">编辑</button><button class="set-btn set-btn-mini js-habit-del" data-id="${attr(x.id)}">删除</button></div></div>
     <div class="set-duo-extra set-goals">
       <label>周目标 <input class="set-input set-input-num" type="number" min="0" max="7" data-goal-week="${attr(x.id)}" value="${+x.weekGoal||0}"/></label>
@@ -3301,16 +3305,16 @@ function renderSettings(){
     </div>
   </div>`).join("")
     || srow("leaf","还没有习惯","点下方「新建习惯」开始第一条打卡","");
-  habitBody+=saveRow("check","保存习惯目标","修改周 / 月目标后保存，即刻生效","set-habits-save","set-habits-tip");
+  habitBody+=saveRow("check","保存习惯目标","修改周 / 月目标后保存","set-habits-save","set-habits-tip");
   habitBody+=srow("plus","新建习惯","新增一条每日打卡项目",
     `<button class="set-btn" id="set-habit-new">新建</button>`);
 
   const ttInputs=TT_ROWS.filter(r=>r.type==="period").map(r=>srow("clock",`第 ${r.period} 节`,`${esc(r.time||"")} 为默认值`,
     `<input class="set-input" id="tt-p-${r.period}" value="${attr(data.__ttTimes[r.period]||r.time||"")}"/>`)).join("");
-  const ttBody=srow("calendar","单双周锚点","留空时沿用原有“年内周序”算法；填写后该周计为单周",
+  const ttBody=srow("calendar","单双周锚点","留空时沿用年内周序算法",
       `<input class="set-input" type="date" id="set-week-anchor" value="${attr(data.__weekAnchor||"")}"/>`)
     +ttInputs
-    +saveRow("check","保存课表规则","节次时间与单双周锚点保存后生效","set-tt-save","set-tt-tip");
+    +saveRow("check","保存课表规则","节次与锚点保存后生效","set-tt-save","set-tt-tip");
 
   const cats=moneyCats();
   const budgetRows=cats.map((c,i)=>srow("wallet",esc(c),"该分类的每月预算上限，留空表示不限",
@@ -3324,7 +3328,7 @@ function renderSettings(){
     +saveRow("check","保存记账规则","分类与预算保存后生效","set-money-save","set-money-tip");
 
   const inv=data.__invest||{};
-  const invBody=srow("key","TuShare Token","仅作为东财/腾讯接口失败时的备用源",
+  const invBody=srow("key","TuShare Token","接口失败时的备用源",
       `<input class="set-input" id="set-inv-token" value="${attr(inv.tushareToken||"")}" placeholder="可选"/>`)
     +srow("refresh","自动刷新行情","打开投资页时按间隔刷新",
       `<button class="switch ${inv.autoRefresh!==false?'on':''}" id="set-inv-auto"></button>`)
@@ -3334,7 +3338,7 @@ function renderSettings(){
       `<input class="set-input set-input-num" type="number" step="0.01" id="set-inv-gold" value="${+inv.goldUsdCny||CONFIG.invest.goldUsdCny}"/>`)
     +srow("settings","启用 CORS 代理","直连失败时再开启",
       `<button class="switch ${inv.useProxy?'on':''}" id="set-inv-proxy"></button>`)
-    +saveRow("check","保存行情规则","Token、刷新与汇率保存后生效","set-inv-save","set-inv-tip");
+    +saveRow("check","保存行情规则","Token、刷新与汇率保存生效","set-inv-save","set-inv-tip");
 
   const cyc=data.cycle||{partner:"伴侣",lastStart:"",cycleLen:28,periodLen:5,lutealLen:14};
   const cycBody=srow("user","伴侣称呼","仅用于称呼显示",
@@ -3370,25 +3374,25 @@ function renderSettings(){
       <div class="cal-sub-box"><input id="cal-sub-url" value="${attr(calendarSubscribeURL())}" readonly onclick="this.select()"/><button class="set-btn" id="cal-copy">复制</button><button class="set-btn" id="cal-dl">下载 .ics</button></div></div>`);
   const aboutGroup=settingsGroup("about","关于",
     srow("box","人生进度条","本地优先 · 可离线使用 · PWA","")
-    +srow("refresh","当前版本 <span class=\"set-ver\" id=\"app-version\">v36</span>","<span id=\"ver-status\">若版本落后，点右侧检查更新</span>",
+    +srow("refresh","当前版本 <span class=\"set-ver\" id=\"app-version\">v37</span>","<span id=\"ver-status\">若版本落后，点右侧检查更新</span>",
       `<button class="set-btn" id="btn-check-update">检查更新</button>`));
 
   let html="";
   if(pane==="root"){
-    html=hero("设置","账号 · 数据 · 模块 · 规则")
-      +accountGroup+dataGroup
+    // 根页不设大标题：底部导航已标明「设置」，重复标题只是噪音
+    html=accountGroup+dataGroup
       +settingsGroup("prefs","模块与偏好",linkRow("modules","grid","模块与导航","启用 · 首页显示 · 置顶 · 入口")
         +linkRow("rules","settings","模块规则","习惯 · 课表 · 记账 · 投资 · 亲密健康"))
       +aboutGroup;
   } else if(pane==="modules"){
-    html=hero("模块与导航","启用、首页显示、置顶与入口都在这里","root")
-      +settingsGroup("mod-list","全部模块",modRows,"「启用」控制模块整体是否可用；「首页显示」只影响首页卡片。关闭模块只隐藏入口，数据不会删除。")
+    html=backbar("root","设置")
+      +settingsGroup("mod-list","模块与导航",modRows,"「启用」控制模块整体是否可用；「首页显示」只影响首页卡片。关闭模块只隐藏入口，数据不会删除。")
       +settingsGroup("nav","导航偏好",navBody);
   } else if(pane==="rules"){
-    html=hero("模块规则","选择要配置的模块","root")+settingsGroup("rule-list","模块列表",ruleRows);
+    html=backbar("root","设置")+settingsGroup("rule-list","模块规则",ruleRows);
   } else {
     const r=ruleDefs.find(x=>x.key===pane)||ruleDefs[0];
-    html=hero("模块规则 · "+r.name,r.desc,"rules")+settingsGroup(r.key,r.name,r.body,r.note);
+    html=backbar("rules","模块规则")+settingsGroup(r.key,r.name,r.body,r.note);
   }
   $("#screen").innerHTML=`<div class="settings-wrap">${html}</div>`;
 
@@ -3405,7 +3409,7 @@ function renderSettings(){
     try{
       const reg=await navigator.serviceWorker.getRegistration(); if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="36"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="37"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else st.textContent="已是最新版本";
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   });
@@ -3595,7 +3599,7 @@ function renderSettingsLegacy(){
     ${settingsGroup("intimate","模块规则 · 亲密健康",cycBody,"周期参数属于长期规则；记录与月历仍在亲密健康页。日历法估算仅供参考，非避孕依据。")}
     ${settingsGroup("modules","功能模块",moduleRows,"关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。")}
     ${settingsGroup("about","关于",`<div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v36</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>`)}
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v37</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>`)}
   </div>`;
 
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3610,7 +3614,7 @@ function renderSettingsLegacy(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="36"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="37"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -6636,6 +6640,11 @@ const PORTFOLIO_CSS = `
 .set-hero-ava img{width:100%;height:100%;object-fit:cover;display:block}
 .set-hero h2{font-size:var(--fs-h1);font-weight:800;letter-spacing:-.02em}
 .set-hero p{font-size:12px;color:var(--text-tertiary);margin-top:2px}
+/* 二级页返回条：只保留回到上级，不再重复渲染大标题 */
+.set-backbar{display:flex;align-items:center;padding:2px 2px 16px}
+.set-back{border:none;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.set-back:hover{opacity:.72}
+.set-back::before{content:"‹";font-size:17px;line-height:1;margin-top:-1px}
 .settings-group{margin-bottom:18px}
 .settings-group-t{font-size:11.5px;font-weight:700;color:var(--text-tertiary);letter-spacing:.06em;margin:0 4px 8px}
 .settings-card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius-tile);box-shadow:var(--shadow-card);overflow:hidden}
@@ -6678,12 +6687,12 @@ const PORTFOLIO_CSS = `
 .set-btn:disabled{opacity:.35;cursor:not-allowed}
 .set-tip{font-size:10.5px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
-/* —— 复合行：模块 / 习惯条目，固定 98px（上行标题 + 下行控件） —— */
-/* 分隔线用内嵌阴影而非 border，避免边框把行高挤到 99px */
-.set-row-duo{display:block;min-height:98px;padding:12px 15px}
+/* —— 复合行：模块 / 习惯条目，高度随内容自适应（不再硬撑出空白） —— */
+/* 分隔线用内嵌阴影而非 border，避免边框把行高挤高 */
+.set-row-duo{display:block;padding:13px 15px}
 .set-row-duo:not(:last-child){box-shadow:inset 0 -1px 0 var(--border)}
 .set-duo-top{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;column-gap:12px}
-.set-duo-extra{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:30px;margin-top:8px;padding-left:44px}
+.set-duo-extra{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:9px;padding-left:44px}
 /* 控件条固定四格：首页显示 / 置顶导航 / 排序 / 进入，列宽恒定，跨模块对齐 */
 .set-modbar{display:grid;grid-template-columns:78px 78px 84px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
 .set-modbar .mbar-c{display:flex;align-items:center;gap:4px}
@@ -6711,9 +6720,12 @@ const PORTFOLIO_CSS = `
   .settings-wrap .cal-sub-box input{transform:scale(.85);transform-origin:left center;width:112%;margin-right:-13px}
 }
 @media (max-width:600px){
-  /* 窄屏：模块行控件条折成 2×2，所有模块行仍等高等宽 */
-  .set-modbar{grid-template-columns:1fr 1fr;grid-auto-rows:30px;row-gap:6px}
-  .set-row-duo{min-height:134px}
+  /* 窄屏：模块行控件条折成 2×2，格高恒定、格内控件垂直居中，
+     保证所有模块行等高，同时不留半格空洞 */
+  .set-modbar{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:30px;row-gap:7px}
+  .set-modbar > *{display:flex;align-items:center;min-height:30px}
+  .set-modbar .mbar-c{gap:5px}
+  .set-modbar .mbar-d{justify-self:end}
 }
 
 /* 财务总览 */

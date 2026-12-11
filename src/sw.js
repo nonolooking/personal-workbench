@@ -1,5 +1,5 @@
 ﻿/* 人生进度条 Service Worker —— 单文件应用离线缓存 */
-const CACHE = "wb-v36";
+const CACHE = "wb-v37";
 const ASSETS = ["./", "./workbench-desktop.html", "./manifest.webmanifest", "./assets/icon-192.png", "./assets/icon-512.png"];
 
 self.addEventListener("install", (e) => {
