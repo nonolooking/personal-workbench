@@ -236,9 +236,6 @@
   .nav-short { display: none; }
   .nav-sep { font-size: 10.5px; opacity: .42; padding: 15px 14px 6px; letter-spacing: .1em; }
   .sidebar .foot { display:none; }
-  .brand-set { margin-left:auto; flex:0 0 auto; width:32px; height:32px; display:grid; place-items:center;
-    border:none; border-radius:10px; background:var(--drawer-hover); color:var(--drawer-text-mute); cursor:pointer; transition:.15s; }
-  .brand-set:hover, .brand-set.active { background:var(--drawer-active); color:var(--accent); }
 
   /* ---------- main ---------- */
   .main { margin-left: var(--sidebar-w); padding: 26px 34px 48px; }
@@ -892,10 +889,9 @@
     .sidebar .brand .ava { width: 32px; height: 32px; border-radius: 9px; }
     .sidebar .brand h1 { font-size: 15px; }
     .sidebar .brand p { display: none; }
-    /* 顶栏只保留品牌与设置入口；账号 / 同步 / 备份统一收进「设置」页 */
+    /* 顶栏只保留品牌；设置入口统一在底部导航，避免与右上角重复 */
     .sidebar .brand { flex: 1 1 auto; }
     .sidebar .foot { display: none; }
-    .brand-set { width: 34px; height: 34px; background: var(--surface-nested); color: var(--text-secondary); }
     /* 底部 Tab 栏：图标 + 短标签，可横滑；选中态主色强调 + 顶部指示条 */
     .sidebar .nav { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: 100%;
       display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
@@ -1476,7 +1472,6 @@
       <div class="ava" id="ava" title="点击更换头像"><img src="assets/avatar.jpg" alt="头像" id="avaImg"/><span class="cam" id="avaCam"></span></div>
       <input type="file" id="avatarInput" accept="image/*" hidden/>
       <div><h1 id="brandName">人生进度条</h1><p id="brandSlogan">Life Progress Bar</p></div>
-      <button class="brand-set" id="btnSettings" title="设置"></button>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="foot" id="foot">
@@ -1780,14 +1775,9 @@ function avgProgress(list){
   return { value:v, sub:`${list.length} 项` };
 }
 const modOf = k => CONFIG.modules.find(m=>m.key===k);
-/* 模块页统一标题（图标徽章 + 中英双层），供各视图复用 */
+/* 复盘板块仍需要英文小标题；模块页页头不再显示，避免与底部导航重复 */
 const MOD_EN={todo:"Today's Plan",checkin:"Habit Tracker",money:"Finance",note:"Notes",timetable:"Class Schedule",portfolio:"Investments",trades:"Trade Log",intimate:"Health",calendar:"Unified Calendar",insight:"Review",settings:"Settings"};
-function pageHeadHTML(key, m, desc){
-  const en=MOD_EN[key]||m.name, color=m.color||"var(--accent)", tint=m.tint||"var(--accent-muted)";
-  return `<div class="page-head"><div class="page-head-badge" style="background:${tint};color:${color}">${icon(m.icon||"grid",24)}</div>
-    <div class="page-head-txt"><span class="page-head-en">${en}</span><h2 class="page-head-cn">${m.name}</h2></div></div>
-    ${desc?`<div class="page-head-desc">${desc}</div>`:""}`;
-}
+function pageHeadHTML(){ return ""; }
 /* 模块开关：按顶层模块生效，子模块跟随父模块；关闭只隐藏入口，不删除数据 */
 function isModuleOn(key){
   const m=modOf(key); if(!m) return true;
@@ -3298,7 +3288,7 @@ function renderSettings(){
     ${settingsGroup("intimate","模块规则 · 亲密健康",cycBody,"周期参数属于长期规则；记录与月历仍在亲密健康页。日历法估算仅供参考，非避孕依据。")}
     ${settingsGroup("modules","功能模块",moduleRows,"关闭后，该模块会从导航、首页和复盘中隐藏；数据不会删除，随时可重新开启。")}
     ${settingsGroup("about","关于",`<div class="set-row"><span class="set-ic">${icon("box",17)}</span><div class="set-body"><div class="set-t">人生进度条</div><div class="set-s">本地优先 · 可离线使用 · PWA</div></div></div>
-      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v31</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>`)}
+      <div class="set-row"><span class="set-ic">${icon("refresh",17)}</span><div class="set-body"><div class="set-t">当前版本 <span class="set-ver" id="app-version">v32</span></div><div class="set-s" id="ver-status">若版本落后，点右侧检查更新</div></div><button class="set-btn" id="btn-check-update">检查更新</button></div>`)}
   </div>`;
 
   $("#set-auth").onclick=()=>{ if(sync.user) sync.signOut(); else sync.showLogin(); };
@@ -3313,7 +3303,7 @@ function renderSettings(){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="31"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="32"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else { st.textContent="已是最新版本"; }
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   };
@@ -5082,7 +5072,6 @@ function renderNavActive(){
     const keys=String(moreEl.dataset.moreKeys||"").split(",").filter(Boolean);
     moreEl.classList.toggle("active", keys.includes(topKey));
   }
-  const bs=$("#btnSettings"); if(bs) bs.classList.toggle("active", view==="settings");
   // 移动端导航可横向滚动：把当前项滚入可视区，避免只露出半截高亮块
   const nav=$("#nav"), active=nav.querySelector(".navi.active");
   if(active && nav.scrollWidth>nav.clientWidth){
@@ -5097,8 +5086,6 @@ let subTab = JSON.parse(localStorage.getItem("__subTab")||"{}");
 
 /* ---------- avatar upload ---------- */
 $("#avaCam").innerHTML = icon("camera",18);
-$("#btnSettings").innerHTML = icon("settings",18);
-$("#btnSettings").onclick = () => go("settings");
 if(data.__avatar) $("#avaImg").src = data.__avatar;
 $("#ava").onclick = () => $("#avatarInput").click();
 $("#avatarInput").onchange = e => {
