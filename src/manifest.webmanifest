@@ -3,7 +3,7 @@
   "short_name": "人生进度条",
   "description": "人生进度、习惯、记账、笔记、课表、投资、亲密健康一站式记录。本地优先，PWA 离线可用。",
   "lang": "zh-CN",
-  "start_url": "./",
+  "start_url": "./workbench-desktop.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f5f7",

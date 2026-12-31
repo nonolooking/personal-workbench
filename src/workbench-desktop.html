@@ -3374,7 +3374,7 @@ function renderSettings(){
       <div class="cal-sub-box"><input id="cal-sub-url" value="${attr(calendarSubscribeURL())}" readonly onclick="this.select()"/><button class="set-btn" id="cal-copy">复制</button><button class="set-btn" id="cal-dl">下载 .ics</button></div></div>`);
   const aboutGroup=settingsGroup("about","关于",
     srow("box","人生进度条","本地优先 · 可离线使用 · PWA","")
-    +srow("refresh","当前版本 <span class=\"set-ver\" id=\"app-version\">v37</span>","<span id=\"ver-status\">若版本落后，点右侧检查更新</span>",
+    +srow("refresh","当前版本 <span class=\"set-ver\" id=\"app-version\">v38</span>","<span id=\"ver-status\">若版本落后，点右侧检查更新</span>",
       `<button class="set-btn" id="btn-check-update">检查更新</button>`));
 
   let html="";
@@ -3409,7 +3409,7 @@ function renderSettings(){
     try{
       const reg=await navigator.serviceWorker.getRegistration(); if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="37"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="38"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else st.textContent="已是最新版本";
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   });

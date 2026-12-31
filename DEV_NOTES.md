@@ -22,7 +22,8 @@ node _server.js
 
 ## 3. 当前状态
 
-- 版本号：**v37**（`app-version` 文本、更新判断里的 `"37"`、`src/sw.js` 的 `CACHE="wb-v37"`，三处必须同步）。
+- 版本号：**v38**（`app-version` 文本、更新判断里的 `"38"`、`src/sw.js` 的 `CACHE="wb-v38"`，三处必须同步）。
+- PWA 启动地址：`src/manifest.webmanifest` 的 `start_url` 与 `src/sw.js` 的 `ASSETS` 必须显式指向 `./workbench-desktop.html`，**不要改回 `./`**——GitHub Pages 在 `src/` 目录渲染的是 `src/README.md`，装到主屏幕/Dock 后打开会看不到应用（或根目录 404）。
 - 表面无待办阻塞项。
 - Supabase Edge Function `calendar-ics` **已部署且 ACTIVE（version 2，2026-12-10）**，不需要再部署。
   实测：不带 token → `400 missing token`；假 token → `404 invalid token`；逻辑与 `supabase/functions/calendar-ics/index.ts` 一致。
@@ -81,7 +82,7 @@ node _server.js
 
 ```
 请先读 DEV_NOTES.md、src/README.md，并看 git log --oneline -10 了解现状。
-这是「人生进度条」单文件 PWA，当前 v37。
+这是「人生进度条」单文件 PWA，当前 v38。
 继续之前，先确认本地能 `node _server.js` 跑起来并打开
 http://localhost:8642/workbench-desktop.html。
 我的下一个需求是：______
