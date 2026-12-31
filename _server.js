@@ -1,5 +1,5 @@
 const http=require("http"),fs=require("fs"),path=require("path");
-const root="C:/Users/NINGMEI/Desktop/个人工作台项目/src";
+const root=path.join(__dirname,"src");
 const TYPES={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".webmanifest":"application/manifest+json; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg"};
 http.createServer((req,res)=>{
   let rel=decodeURIComponent(req.url.split("?")[0]).replace(/^\//,"")||"workbench-desktop.html";
