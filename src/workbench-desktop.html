@@ -1872,6 +1872,11 @@ const store = {
   },
   save(){ localStorage.setItem(CONFIG.storageKey, JSON.stringify(data)); },
 };
+const isFreshDevice = !localStorage.getItem(CONFIG.storageKey);
+const DEFAULT_SETTINGS = {
+  cycle: { partner:"伴侣", lastStart:"", cycleLen:28, periodLen:5, lutealLen:14 },
+  life:  { birth:"", target:80 },
+};
 let data = store.load();
 // 已下线功能（专注番茄钟 / 心情曲线）的历史数据字段：清理本地残留，避免继续参与云同步合并
 if("__pomo" in data || "__trend" in data){
@@ -1881,9 +1886,9 @@ if("__pomo" in data || "__trend" in data){
 // 固定习惯（阅读/运动/电影）的“今日打卡”日志，按模块级存储，避免与子项数据混淆
 ["readLog","sportLog","movieLog"].forEach(k=>{ if(data[k]==null) data[k]={}; });
 // 亲密健康：伴侣周期设置（日历法估算，仅供参考）
-if(data.cycle==null) data.cycle={ partner:"伴侣", lastStart:"", cycleLen:28, periodLen:5, lutealLen:14 };
+if(data.cycle==null) data.cycle={...DEFAULT_SETTINGS.cycle};
 // 首页：人生进度设置（生日 / 目标年龄）
-if(data.life==null) data.life={ birth:"", target:80 };
+if(data.life==null) data.life={...DEFAULT_SETTINGS.life};
 // 导航偏好：常用模块置顶、其余进「设置 → 模块与导航」；空模块可自动隐藏（只隐藏入口，不删数据）
 if(!Array.isArray(data.__navPinned)) data.__navPinned=["notes","money"];
 // 一次性迁移：习惯不再占用一级导航（日常打卡在首页，管理入口在设置）
@@ -1932,6 +1937,7 @@ const sync = {
   status: "offline",   // offline | syncing | synced | error
   user: null,
   pushTimer: null,
+  firstPullDone: false,
 
   async init() {
     if (!sb) return;
@@ -1988,6 +1994,18 @@ const sync = {
                  : x && x.groupId!=null ? "g:"+x.groupId
                  : x && x.code!=null ? "c:"+x.code
                  : "j:"+JSON.stringify(x);
+    // 同键对象合并：普通字段本地优先，子对象（如习惯 log 打卡日志）按键并集，空值不覆盖云端已有值
+    const mergeItem = (lv, cv) => {
+      if(!lv || !cv || typeof lv!=="object" || typeof cv!=="object" || Array.isArray(lv) || Array.isArray(cv)) return lv;
+      const out = {...cv};
+      for(const fk of Object.keys(lv)){
+        const a = cv[fk], b = lv[fk];
+        if(b && a && typeof b==="object" && typeof a==="object" && !Array.isArray(b) && !Array.isArray(a)) out[fk] = {...a, ...b};
+        else if(b===undefined || b===null || b==="") out[fk] = (a!==undefined ? a : b);
+        else out[fk] = b;
+      }
+      return out;
+    };
     const out = {...cloud};
     for(const k of Object.keys(local)){
       const lv = local[k], cv = cloud[k];
@@ -1997,13 +2015,17 @@ const sync = {
         out[k] = Array.isArray(lv) ? lv : cv; continue;
       }
       if(k==="__tombstones" || k==="__revived"){ out[k] = mergeStampMaps(cv, lv); continue; }
+      // 本机从未改过的默认设置，不能把云端真实设置（生日/目标年龄/周期参数）覆盖回默认值
+      if(DEFAULT_SETTINGS[k] && lv && cv && JSON.stringify(lv)===JSON.stringify(DEFAULT_SETTINGS[k])){
+        out[k] = cv; continue;
+      }
       if(Array.isArray(lv) && Array.isArray(cv)){
         const m = new Map();
         cv.forEach(x=>m.set(key(x), x));
-        lv.forEach(x=>{ m.set(key(x), x); });   // 同键本地优先（其余并入）
+        lv.forEach(x=>{ const kk=key(x); m.set(kk, m.has(kk) ? mergeItem(x, m.get(kk)) : x); });
         out[k] = Array.from(m.values());
-      } else if(lv && cv && typeof lv==="object" && typeof cv==="object"){
-        out[k] = {...cv, ...lv};
+      } else if(lv && cv && typeof lv==="object" && typeof cv==="object" && !Array.isArray(lv) && !Array.isArray(cv)){
+        out[k] = mergeItem(lv, cv);
       } else {
         out[k] = (lv!==undefined && lv!==null && lv!=="") ? lv : cv;
       }
@@ -2031,6 +2053,18 @@ const sync = {
       return;
     }
     if (row && row.data) {
+      // 全新设备（本机无 localStorage）直接采用云端数据，避免把示例种子数据并入并推回云端
+      if (isFreshDevice && !this.firstPullDone) {
+        data = row.data;
+        ["readLog","sportLog","movieLog"].forEach(k=>{ if(data[k]==null) data[k]={}; });
+        if(data.cycle==null) data.cycle={...DEFAULT_SETTINGS.cycle};
+        if(data.life==null) data.life={...DEFAULT_SETTINGS.life};
+        this.firstPullDone = true;
+        store.save();
+        render();
+        return;
+      }
+      this.firstPullDone = true;
       const before = JSON.stringify(data);
       data = this.mergeData(data, row.data);   // 合并而非覆盖：保留本机数据，并入云端新增
       if (JSON.stringify(data) !== before) {
@@ -3374,7 +3408,7 @@ function renderSettings(){
       <div class="cal-sub-box"><input id="cal-sub-url" value="${attr(calendarSubscribeURL())}" readonly onclick="this.select()"/><button class="set-btn" id="cal-copy">复制</button><button class="set-btn" id="cal-dl">下载 .ics</button></div></div>`);
   const aboutGroup=settingsGroup("about","关于",
     srow("box","人生进度条","本地优先 · 可离线使用 · PWA","")
-    +srow("refresh","当前版本 <span class=\"set-ver\" id=\"app-version\">v38</span>","<span id=\"ver-status\">若版本落后，点右侧检查更新</span>",
+    +srow("refresh","当前版本 <span class=\"set-ver\" id=\"app-version\">v39</span>","<span id=\"ver-status\">若版本落后，点右侧检查更新</span>",
       `<button class="set-btn" id="btn-check-update">检查更新</button>`));
 
   let html="";
@@ -3409,7 +3443,7 @@ function renderSettings(){
     try{
       const reg=await navigator.serviceWorker.getRegistration(); if(reg) await reg.update();
       const ver=await fetch("sw.js?t="+Date.now()).then(r=>r.text()).then(t=>(t.match(/wb-v(\d+)/)||[])[1]).catch(()=>null);
-      if(ver && ver!=="38"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
+      if(ver && ver!=="39"){ st.textContent=`发现新版本 v${ver}，正在更新…`; setTimeout(()=>location.reload(true),600); }
       else st.textContent="已是最新版本";
     }catch(e){ st.textContent="检查失败，请手动刷新页面"; }
   });
